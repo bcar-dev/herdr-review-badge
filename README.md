@@ -1,0 +1,104 @@
+# herdr-review-badge
+
+A mod for the [Herdr](https://herdr.dev) app: a small badge in the top bar that tells you whether pull requests on
+GitHub or merge requests on GitLab wait for your review.
+
+![Review badge](preview.png)
+
+- **Orange dot and a count:** reviews wait for you. A soft glow brightens and fades every 5 seconds.
+- **Green dot:** nothing waits.
+- **Grey dot:** the badge cannot tell yet, or a site failed to answer. Hover it to see why.
+
+Click the badge to open every waiting request in your browser. When nothing waits, a click checks again. The badge
+checks every minute on its own, and its tooltip lists the waiting requests' titles.
+
+## What counts as waiting
+
+- **GitHub:** open pull requests, not drafts, where someone asked you for a review by name. Submitting a review takes a
+  pull request off the list until the author asks you again. A comment outside a review leaves it on the list, and so
+  does a request made to one of your teams.
+- **GitLab:** open merge requests, not drafts, where you are a reviewer who has not reviewed yet. Re-requesting your
+  review puts a merge request back on the list.
+
+The badge shows at most 50 requests per site.
+
+## Install
+
+Ask the coding agent in a Herdr terminal (Claude Code, Codex) to add the mod from this repository: it copies
+`mods/review-badge` into your Herdr folder and adds the badge's block to your layout. [RECIPE.md](RECIPE.md) is the
+brief to build the badge from scratch. To install by hand, follow the steps below.
+
+The badge asks the sites through their command-line tools, so it never sees a token. Install and sign in to the ones
+you use; the badge leaves out a site whose tool is not installed:
+
+```sh
+gh auth login     # GitHub
+glab auth login   # GitLab
+```
+
+Link the mod into your Herdr folder, once:
+
+```sh
+pnpm run link
+```
+
+Then add its block to the top bar of your layout (`layouts/<name>.json` in your Herdr folder), in the `top` row. To
+place it right of the Linear panel's button, put it after the `linear-button` block:
+
+```json
+{ "id": "review-badge", "type": "block", "content": { "mod": "review-badge" }, "size": { "px": 56 },
+  "window_drag": true }
+```
+
+The badge uses `open` to reach the browser on macOS and `xdg-open` on Linux. Only macOS is tested.
+
+## Development
+
+The mod is plain JavaScript typed through JSDoc: `types.d.ts` declares the shapes, JSDoc comments name them, and the
+TypeScript compiler checks every file. The tests need Node 26 or later and no packages. TypeScript, ESLint and ESLint's
+stylistic plugin are dev dependencies; pnpm installs them and waits ten days before taking any new release
+(`pnpm-workspace.yaml`).
+
+```sh
+pnpm install        # once: TypeScript and ESLint, for the two checks below
+pnpm test           # unit tests, and the badge driven in a stand-in for Herdr
+pnpm run typecheck  # the strict check of the mod, then a lighter check of the tests; needs gpui-kit.d.ts, which
+                    # Herdr writes into the mod's folder
+pnpm run lint       # ESLint
+pnpm run check      # Herdr's own check of the mod
+pnpm run reload     # make Herdr load your changes
+pnpm run shot       # save a picture of Herdr's window in .scratch/
+```
+
+Herdr does not watch a linked folder, so run `pnpm run reload` after each change. When Herdr is installed, the
+stand-in reads its `gpui-kit.d.ts` and fails on any element method Herdr lacks.
+
+```
+mods/review-badge/
+  mod.json         the mod's title, and "place": "none" so Herdr does not dock it on its own
+  main.js          the badge: asks every minute, draws the dot, opens the requests
+  sites.js         everything that names GitHub or GitLab: the commands, the queries, where an answer keeps a request
+  lib/reviews.js   how the badge reads an answer and sums the answers up; free of Herdr
+  messages.js      every text the badge shows
+  style.js         sizes, colors and the glow
+  config.js        timings and limits, and the program that opens the browser
+  enums.js         the closed sets of strings the files pass around
+  types.d.ts       the shapes the files pass around, for the type check
+tests/
+  host/            the stand-in for Herdr
+  unit/            tests of lib/ and the sites, of the repository's style, and of how its files import each other
+  parts/           the badge: what it draws, and what a click does
+```
+
+CI runs the linter, the type check, `pnpm audit` and the tests on every push to `main` and every pull request
+(`.github/workflows/test.yml`). The tests fail there when the mod's coverage drops under 95 % of its lines, or 90 % of
+its branches or functions. A second job loads the mod in a real Herdr on Linux; it may not pass on a runner without a
+GPU, so it does not fail the run. CI has no Herdr, so it uses the copy of `gpui-kit.d.ts` in `vendor/herdr/`, taken
+from Herdr 0.1.18. After a Herdr update, refresh it: `cp mods/review-badge/gpui-kit.d.ts vendor/herdr/`.
+
+The [changelog](CHANGELOG.md) lists what changed. The version in `package.json` is the date of the latest changelog
+entry.
+
+## License
+
+[MIT](LICENSE).

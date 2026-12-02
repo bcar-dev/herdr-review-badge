@@ -1,0 +1,124 @@
+# Review badge
+
+A small badge at the right end of the top bar that tells you whether pull requests on GitHub or merge requests on
+GitLab wait for your review. An orange dot with a count and a slow glow means reviews wait; a green dot with a steady
+glow means none does. A click opens every waiting request in the browser.
+
+![Review badge](preview.png)
+
+## What you see
+
+A 56 px block at the right end of the 42 px top bar, after the tab bar (and after any other top-bar button). The block
+is filled with the theme's chrome color, has a 1 px bottom border in the theme's border color, and keeps 10 px free at
+its right. At its left sits the badge: 26 px high with round ends, 8 px padding a side, its parts 6 px apart, 12 px
+text in the theme's foreground color. Under the pointer it takes the theme's hover color.
+
+The badge holds a dot and, while reviews wait, their count:
+
+- **Reviews wait:** an 8 px orange dot (`#ff9f0a`) in the middle of a 16 px orange circle at 40 % opacity (the glow).
+  The glow's opacity swings from 0.2 to 1 and back every 5 seconds, ease-in-out. The count follows the dot ("4").
+- **None waits:** an 8 px green dot (`#30d158`) in a 16 px green glow at 40 %, still. No count.
+- **The badge cannot tell:** before the first answer, or when every site failed or no tool is installed. An 8 px dot
+  in the theme's muted color, no glow, no count.
+
+The tooltip, on hover, says:
+
+- before the first answer: "Checking for reviews"
+- reviews wait: "4 reviews waiting" ("1 review waiting" for one), then one line per request, "• " and its title, then
+  one line per site that failed
+- none waits: "No review waiting"
+- a site failed and none waits: one line per failed site, "GitHub: " or "GitLab: " and the first line its tool printed
+  on stderr, or "gh ended with code 2" when it printed nothing, or "glab gave an answer the badge cannot read"
+- no tool installed: "Install gh or glab"
+
+## How it behaves
+
+- It asks both sites when it starts and every minute after, through their command-line tools, so it never sees a
+  token. A tool that is not installed means the person does not use that site: the badge leaves it out.
+- **GitHub** counts open pull requests, not drafts, where someone asked the person for a review by name. Submitting a
+  review takes a pull request off the list until the author asks again. A plain comment outside a review does not, and
+  requests made to one of the person's teams do not count.
+- **GitLab** counts open merge requests, not drafts, where the person is a reviewer who has not reviewed yet.
+  Re-requesting the review puts a merge request back.
+- Orange wins over a failed site: one site down still shows the other's reviews, and the tooltip names the failure.
+- A click while reviews wait opens every one of them in the browser, one tab each. A click in any other state checks
+  again at once.
+- A press on the badge never drags the window, though the block around it does.
+- Nothing moves but the waiting glow; a new request only changes the count.
+
+## Built from
+
+**The layout.** The badge is one block in the person's layout; it ships no layout and no keys. Shipped layouts are
+read-only, so work in a clone (`herdr-app do layout.clone '{"name":"main","as":"main-badge"}'`). In Herdr's `main`,
+the tab bar is the block `tabs` (42 px, `window_drag`) at the top of the `work` column. Replace it with a row `top`
+(`"size": { "px": 42 }`) holding `tabs` (`"size": { "weight": 1 }`, `window_drag`) and the badge's block. If the
+layout already has such a row, add the badge's block at its end:
+
+```json
+{ "id": "review-badge", "type": "block", "content": { "mod": "review-badge" }, "size": { "px": 56 },
+  "window_drag": true }
+```
+
+**The mod folder,** `mods/review-badge/`, plain JavaScript typed through JSDoc:
+
+- `mod.json`: `{ "place": "none", "title": "Review badge" }`.
+- `main.js`: the one `View` (`export default`). `init` asks the sites and sets `context.timer.every` to
+  `REFRESH_EVERY_MS = 60_000`; `render()` draws the block and the badge. The badge's id is the folder's name,
+  `MOD = "review-badge"`.
+- `sites.js`: the two sites as `{ name, command, args, read }`, `read` taking the parsed JSON and returning
+  `{ title, url }` for each request. At most `REVIEWS_PER_SITE = 50` requests a site.
+- `lib/reviews.js`: free of Herdr. `readAnswer(site, result)` turns a tool's exit code and output into the site's
+  requests or its error; `notInstalled(site)`; `summarize(answers)` gives the state, the requests and the tooltip.
+- `messages.js` holds every text above, `style.js` the sizes (`Size.HEIGHT = 26`, `Size.PADDING = 8`,
+  `Size.GAP = 6`, `Size.TEXT = 12`, `Size.DOT = 8`, `Size.GLOW = 16`, `Size.BORDER = 1`,
+  `Size.BAR_END_PADDING = 10`), the two colors by state, the glow's alpha `GLOW_ALPHA = "66"` and the pulse,
+  `config.js` the timings and the openers, `enums.js` the states (`clear`, `failed`, `waiting`), `types.d.ts` the
+  shapes.
+
+**The programs it runs,** with `exec` from `herdr`. Through them it reaches api.github.com and gitlab.com.
+
+- GitHub: `gh api --method GET search/issues --raw-field "q=is:open is:pr draft:false archived:false
+  user-review-requested:@me" --raw-field per_page=50`. Each of `items` gives `title` and `html_url`.
+- GitLab: `glab api graphql --raw-field query=<query>`, the query being
+  `{ currentUser { reviewRequestedMergeRequests(state: opened, reviewState: UNREVIEWED, draft: false, first: 50) {
+  nodes { title webUrl } } } }`. Each of `data.currentUser.reviewRequestedMergeRequests.nodes` gives `title` and
+  `webUrl`.
+- The browser: `open <url>` on macOS, `xdg-open <url>` on Linux (`window().platform`).
+
+**From Herdr:** `exec`, `checking`, `theme`, `window`, `notify` from `herdr`; `View` and `div` from `gpui-kit`;
+`h_flex` from `gpui-base`; `context.spawn`, `context.timer.every`, `context.notify`, `context.stop_propagation`. The
+glow is a `div` with `absolute()`, `inset_0()`, `rounded_full()` behind the dot, pulsing with
+`loop("opacity", { from: 0.2, to: 1, period: 5000 })`. No icons or images.
+
+## Watch out
+
+- **Write `mod.json` before `main.js`.** Herdr docks a new mod folder the first time it sees it; without
+  `"place": "none"` it adds a fixed copy to the layout's root.
+- **A missing program rejects `exec`; a failing one resolves** with a nonzero code. Treat the rejection as "not
+  installed" and leave the site out, or a person with one tool installed never sees green. Keep an installed tool that
+  fails (signed out, offline) as a failure: grey, with its error in the tooltip.
+- **Open only `https://` addresses.** The addresses come from the sites' answers and go to `open`, which also opens
+  files and apps.
+- **`review-requested:@me` also matches requests to the person's teams.** `user-review-requested:@me` matches only
+  requests by name, which is what the badge counts.
+- **Herdr has no colored shadow.** The glow is a translucent circle drawn behind the dot, not a shadow.
+- **The block drags the window** (`window_drag`), so the badge stops its own `on_mouse_down("left")`, or a click
+  starts a drag instead.
+- **Start nothing while `checking()` is true,** or the work outlives `herdr-app check`.
+- **Herdr does not watch a linked mod folder.** After a change, touch its link in `mods/` to reload it.
+- **Limits:** 50 requests a site; no Windows opener, so a click there only shows "Could not open <url>"; the tooltip
+  is text only, so the titles cannot be clicked one by one.
+- **It assumes** `gh` signed in to github.com and `glab` signed in to gitlab.com, as the person uses them.
+
+## Done when
+
+- `herdr-app check mods/review-badge` passes.
+- With requests waiting, the badge shows an orange dot and the count that the two commands above return together,
+  and its glow brightens and fades every 5 seconds.
+- With none waiting, the dot is green, its glow still, and no count shows.
+- With `gh` missing and nothing waiting on GitLab, the dot is green; with both tools missing, it is grey and the
+  tooltip says "Install gh or glab".
+- A click while orange opens each request in its own browser tab; a click while green or grey asks the sites again.
+- Pressing and dragging on the badge does not move the window; dragging on the block beside it does.
+- A review requested from the person shows in the count within a minute, and submitting the review removes it
+  within a minute.

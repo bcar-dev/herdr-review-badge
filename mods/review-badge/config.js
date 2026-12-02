@@ -1,0 +1,7 @@
+/** Must equal the name of this mod's folder under Herdr's home */
+export const MOD = "review-badge";
+
+export const REFRESH_EVERY_MS = 60_000;
+export const REVIEWS_PER_SITE = 50;
+
+export const Opener = Object.freeze({ LINUX: "xdg-open", OTHER: "open" });

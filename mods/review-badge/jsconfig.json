@@ -1,0 +1,25 @@
+{
+  "// why": [
+    "This file is the project's: Herdr wrote a first version and never replaces",
+    "one that exists. gpui-kit.d.ts beside it is Herdr's: generated, never edited,",
+    "not in git.",
+    "",
+    "`target` and `module`: Herdr loads the files as they are, as ES2022 modules.",
+    "`lib` leaves out the browser's globals: this runtime is not a browser, and",
+    "gpui-kit.d.ts declares the globals it has.",
+    "`checkJs`: the mod is plain JavaScript typed through JSDoc and types.d.ts, so",
+    "nothing is checked without it.",
+    "`strictPropertyInitialization` is the one strict check left off, for the view",
+    "in main.js: Herdr builds a view through `init`, not a constructor."
+  ],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": ["ES2022"],
+    "checkJs": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "strictPropertyInitialization": false,
+    "noEmit": true
+  }
+}
