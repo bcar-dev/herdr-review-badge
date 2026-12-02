@@ -1,40 +1,43 @@
 # herdr-review-badge
 
-A mod for the [Herdr](https://herdr.dev) app: a small badge in the top bar that tells you whether pull requests on
+A [Herdr](https://herdr.dev) mod that adds a small badge to the top bar. The badge shows whether pull requests on
 GitHub or merge requests on GitLab wait for your review.
 
 ![Review badge](preview.png)
 
-- **Orange dot and a count:** reviews wait for you. A soft glow brightens and fades every 5 seconds.
-- **Green dot:** nothing waits.
-- **Grey dot:** the badge cannot tell yet, or a site failed to answer. Hover it to see why.
+- An orange dot with a count means reviews wait for you. Its glow brightens and fades every 5 seconds.
+- A green dot means none waits.
+- A grey dot means the badge cannot tell yet, or a site failed to answer. Hover it to see why.
 
 Click the badge to open every waiting request in your browser. When nothing waits, a click checks again. The badge
 checks every minute on its own, and its tooltip lists the waiting requests' titles.
 
 ## What counts as waiting
 
-- **GitHub:** open pull requests, not drafts, where someone asked you for a review by name. Submitting a review takes a
-  pull request off the list until the author asks you again. A comment outside a review leaves it on the list, and so
-  does a request made to one of your teams.
-- **GitLab:** open merge requests, not drafts, where you are a reviewer who has not reviewed yet. Re-requesting your
-  review puts a merge request back on the list.
+On GitHub, the badge counts open pull requests, not drafts, where someone asked you for a review by name. Submitting a
+review takes a pull request off the list until the author asks you again. A comment outside a review leaves it on the
+list. A request made to one of your teams does not count.
+
+On GitLab, the badge counts open merge requests, not drafts, where you are a reviewer who has not reviewed yet.
+Re-requesting your review puts a merge request back on the list.
 
 The badge shows at most 50 requests per site.
 
 ## Install
 
-Ask the coding agent in a Herdr terminal (Claude Code, Codex) to add the mod from this repository: it copies
+Ask the coding agent in a Herdr terminal (Claude Code, Codex) to add the mod from this repository. It copies
 `mods/review-badge` into your Herdr folder and adds the badge's block to your layout. [RECIPE.md](RECIPE.md) is the
 brief to build the badge from scratch. To install by hand, follow the steps below.
 
-The badge asks the sites through their command-line tools, so it never sees a token. Install and sign in to the ones
-you use; the badge leaves out a site whose tool is not installed:
+The badge asks each site through its command-line tool, so it never sees a token. Install the tool of each site you
+use, and sign in:
 
 ```sh
 gh auth login     # GitHub
 glab auth login   # GitLab
 ```
+
+The badge leaves out a site whose tool is not installed.
 
 Link the mod into your Herdr folder, once:
 
@@ -54,10 +57,10 @@ The badge uses `open` to reach the browser on macOS and `xdg-open` on Linux. Onl
 
 ## Development
 
-The mod is plain JavaScript typed through JSDoc: `types.d.ts` declares the shapes, JSDoc comments name them, and the
+The mod is plain JavaScript typed through JSDoc. `types.d.ts` declares the shapes, JSDoc comments name them, and the
 TypeScript compiler checks every file. The tests need Node 26 or later and no packages. TypeScript, ESLint and ESLint's
-stylistic plugin are dev dependencies; pnpm installs them and waits ten days before taking any new release
-(`pnpm-workspace.yaml`).
+stylistic plugin are dev dependencies. pnpm installs them and waits ten days before taking a new release, except for
+the packages `pnpm-workspace.yaml` exempts.
 
 ```sh
 pnpm install        # once: TypeScript and ESLint, for the two checks below
