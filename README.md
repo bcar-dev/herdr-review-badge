@@ -93,11 +93,8 @@ tests/
   parts/           the badge: what it draws, and what a click does
 ```
 
-CI runs the linter, the type check, `pnpm audit` and the tests on every push to `main` and every pull request
-(`.github/workflows/test.yml`). The tests fail there when the mod's coverage drops under 95 % of its lines, or 90 % of
-its branches or functions. A second job loads the mod in a real Herdr on Linux; it may not pass on a runner without a
-GPU, so it does not fail the run. CI has no Herdr, so it uses the copy of `gpui-kit.d.ts` in `vendor/herdr/`, taken
-from Herdr 0.1.18. After a Herdr update, refresh it: `cp mods/review-badge/gpui-kit.d.ts vendor/herdr/`.
+CI has no Herdr, so it type-checks against the copy of `gpui-kit.d.ts` in `vendor/herdr/`. Refresh it after a Herdr
+update: `cp mods/review-badge/gpui-kit.d.ts vendor/herdr/`.
 
 The [changelog](CHANGELOG.md) lists what changed. The version in `package.json` is the date of the latest changelog
 entry.
