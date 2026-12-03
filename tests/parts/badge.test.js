@@ -44,13 +44,9 @@ function hoverCard(root) {
   return find(root, "review-badge-tooltip");
 }
 
-/**
- * The tooltip's lines, read from the card the hover opens: its trigger comes first among the stand-in's children
- * @param {NativeElement} root
- */
+/** @param {NativeElement} root */
 function tooltip(root) {
-  const [, card] = hoverCard(root).$.children;
-  return texts(card).join("\n");
+  return texts(hoverCard(root).$.content).join("\n");
 }
 
 /** @param {NativeElement} root */

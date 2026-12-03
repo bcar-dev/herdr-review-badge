@@ -52,6 +52,7 @@ function record(node, proxy, name, values) {
   } else if (name === "child" || name === "trigger" || name === "content") {
     // A slot is drawn by its component, not as a child; the stand-in keeps it among the children so tests reach it
     node.children.push(values[0]);
+    if (name !== "child") node[name] = values[0];
   } else if (name === "children") {
     node.children.push(...values[0]);
   } else if (name === "when") {
@@ -68,13 +69,15 @@ function record(node, proxy, name, values) {
 }
 
 /**
- * `proxy.$` is what the element recorded: { kind, args, id, children, handlers, style, hover, focus }
+ * `proxy.$` is what the element recorded: { kind, args, id, children, handlers, style, hover, focus, trigger, content }
  * @param {string} kind
  * @param {...unknown} args
  * @return {NativeElement}
  */
 export function element(kind, ...args) {
-  const node = { kind, args, id: null, children: [], handlers: {}, style: {}, hover: null, focus: null };
+  const node = {
+    kind, args, id: null, children: [], handlers: {}, style: {}, hover: null, focus: null, trigger: null, content: null,
+  };
   const proxy = new Proxy(node, {
     get(_node, name) {
       if (name === "$") return node;

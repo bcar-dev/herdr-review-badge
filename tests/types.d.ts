@@ -10,6 +10,8 @@ interface Recorded {
   style: Record<string, unknown>;
   hover: Record<string, unknown> | null;
   focus: Record<string, unknown> | null;
+  trigger: NativeElement | null;
+  content: NativeElement | null;
 }
 
 declare module "gpui-kit" {
