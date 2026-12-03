@@ -113,6 +113,26 @@ it("matches the tab bar's Files and Changes buttons, in the band along the bar's
   assert.deepEqual([root.$.style.items_end, band.$.style.h, h, px, rounded, textSize], [true, 35, 28, 9, 7, 12.5]);
 });
 
+it("sizes its block to its own width and the bar's end padding, once a width", () => {
+  const { draw, context } = mount();
+  const root = draw();
+  for (const width of [34, 34, 47.5]) {
+    send(root, badge(root), "on_size_change", { width, height: 28 }, context);
+  }
+  assert.deepEqual(host.commands, [
+    { name: "layout.resize", args: { id: "review-badge", px: 42 } },
+    { name: "layout.resize", args: { id: "review-badge", px: 55.5 } },
+  ]);
+});
+
+it("sizes its block in layout pixels when the window is zoomed", () => {
+  reset({ zoom: 1.25 });
+  const { draw, context } = mount();
+  const root = draw();
+  send(root, badge(root), "on_size_change", { width: 42.5, height: 35 }, context);
+  assert.deepEqual(host.commands, [{ name: "layout.resize", args: { id: "review-badge", px: 42 } }]);
+});
+
 it("opens its tooltip after the pointer rests on it for 0.75 s", async () => {
   const root = (await badgeWith({ gh: GITHUB_EMPTY, glab: GITLAB_EMPTY })).draw();
   assert.equal(hoverCard(root).$.style.open_delay, TOOLTIP_DELAY_MS);

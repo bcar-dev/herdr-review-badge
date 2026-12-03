@@ -8,11 +8,12 @@ green dot with a still glare means none does. A click opens every waiting reques
 
 ## What you see
 
-A 56 px block at the right end of the 46 px top bar, after the tab bar (and after any other top-bar button). The block
-is filled with the theme's chrome color, with no border, and keeps 10 px free at its right. The badge sits at its left,
-centered in the bar's bottom 35 px, where the tab bar centers its Files and Changes buttons. It looks like them: 28 px
-high, 7 px corners, 9 px padding a side, its parts 6 px apart, 12.5 px text in the theme's foreground color. Under the
-pointer it takes the theme's hover color.
+A block at the right end of the 46 px top bar, after the tab bar (and after any other top-bar button), as wide as the
+badge and 8 px more: the badge touches the button before it, and the 8 px free at its right, the width of the layout's
+`sheet-right-margin`, line its edge up with the terminal sheet's below it. The block is filled with the theme's chrome
+color, with no border. The badge sits at its right end, centered in the bar's bottom 35 px, where the tab bar centers
+its Files and Changes buttons. It looks like them: 28 px high, 7 px corners, 9 px padding a side, its parts 6 px apart,
+12.5 px text in the theme's foreground color. Under the pointer it takes the theme's hover color.
 
 The badge holds a 16 px solid dot in a halo and, while reviews wait, their count. The halo is rings of the dot's color
 at 10 % opacity, each 1 px wider than the last; where they overlap the color adds up, so the halo fades outward.
@@ -57,7 +58,8 @@ in the foreground color, one line each. It says:
 read-only, so work in a clone (`herdr-app do layout.clone '{"name":"main","as":"main-badge"}'`). In Herdr 0.1.19's
 `main`, the tab bar is the block `tabs` (`sheet-tabs`, 46 px, `window_drag`) at the top of the `work` column. Replace it
 with a row `top` (`"size": { "px": 46 }`, `"resizable": false`) holding `tabs` (`"size": { "weight": 1 }`,
-`window_drag`) and the badge's block. If the layout already has such a row, add the badge's block at its end:
+`window_drag`) and the badge's block. If the layout already has such a row, add the badge's block at its end. Its id
+must be `review-badge`: the badge resizes the block by that id, and the 56 px only hold until it does:
 
 ```json
 { "id": "review-badge", "type": "block", "content": { "mod": "review-badge" }, "size": { "px": 56 },
@@ -69,14 +71,15 @@ with a row `top` (`"size": { "px": 46 }`, `"resizable": false`) holding `tabs` (
 - `mod.json`: `{ "place": "none", "title": "Review badge" }`.
 - `main.js`: the one `View` (`export default`). `init` asks the sites and sets `context.timer.every` to
   `REFRESH_EVERY_MS = 60_000`; `render()` draws the block and the badge. The badge's id is the folder's name,
-  `MOD = "review-badge"`.
+  `MOD = "review-badge"`. The badge's `on_size_change` divides its width by `settings().zoom` (it reports window
+  pixels), adds `Size.BAR_END_PADDING` and, when that changes, runs `layout.resize` on the block `MOD`.
 - `sites.js`: the two sites as `{ name, command, args, read }`, `read` taking the parsed JSON and returning
   `{ title, url }` for each request. At most `REVIEWS_PER_SITE = 50` requests a site.
 - `lib/reviews.js`: free of Herdr. `readAnswer(site, result)` turns a tool's exit code and output into the site's
   requests or its error; `notInstalled(site)`; `summarize(answers)` gives the state, the requests and the tooltip.
 - `messages.js` holds every text above. `style.js` holds the sizes (`Size.BAND = 35`, `Size.HEIGHT = 28`,
   `Size.PADDING = 9`, `Size.RADIUS = 7`, `Size.GAP = 6`, `Size.TEXT = 12.5`, `Size.DOT = 16`,
-  `Size.BAR_END_PADDING = 10`), the tooltip card's box (`Tooltip.PADDING_X = 9`, `Tooltip.PADDING_Y = 6`,
+  `Size.BAR_END_PADDING = 8`), the tooltip card's box (`Tooltip.PADDING_X = 9`, `Tooltip.PADDING_Y = 6`,
   `Tooltip.RADIUS = 8`, `Tooltip.TEXT = 12`), the two colors by state, the halo (`Halo.ALPHA = "1a"`, `Halo.STEP = 1`,
   `Halo.GLARE_REACH = 3`, `Halo.GLOW_REACH = 5`) and the pulse. `config.js` holds the timings and the openers,
   `enums.js` the states (`clear`, `failed`, `waiting`), `types.d.ts` the shapes.

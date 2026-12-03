@@ -7,8 +7,10 @@ export const host = {};
 export function reset(changes = {}) {
   Object.assign(host, {
     platform: "macos",
+    zoom: 1,
     checking: false,
     ran: [],
+    commands: [],
     notes: [],
     // Answers a program the mod runs; throwing stands for a program that is not installed
     exec: () => ({ code: 0, stdout: "", stderr: "" }),
@@ -23,6 +25,9 @@ export function theme() {
 export function window() {
   return { platform: host.platform };
 }
+export function settings() {
+  return { zoom: host.zoom };
+}
 export function checking() {
   return host.checking;
 }
@@ -30,6 +35,11 @@ export function checking() {
 export async function exec(command, args = [], options = {}) {
   host.ran.push({ command, args, options });
   return { code: 0, stdout: "", stderr: "", ...(await host.exec(command, args, options)) };
+}
+
+export function run(name, args = {}) {
+  host.commands.push({ name, args });
+  return null;
 }
 
 export function notify(note) {

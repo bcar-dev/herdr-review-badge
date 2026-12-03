@@ -10,6 +10,8 @@
 - The dot is a 16 px solid circle with a soft glare. While reviews wait, the dot stays still and a wider glow around
   it fades out completely and back every 5 seconds.
 - The tooltip opens after 0.75 s instead of 0.5 s.
+- The badge sizes its block to its own width and 8 px more, so it touches the button before it and ends where the
+  terminal sheet below ends. Its block's id must be `review-badge`.
 
 ## 2026-12-02
 

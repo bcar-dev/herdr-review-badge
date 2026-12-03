@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { HoverCard, h_flex, v_flex } from "gpui-base";
-import { checking, exec, notify, theme, window } from "herdr";
+import { checking, exec, notify, run, settings, theme, window } from "herdr";
 import { MOD, Opener, REFRESH_EVERY_MS, TOOLTIP_DELAY_MS } from "./config.js";
 import { BadgeState, Platform } from "./enums.js";
 import { notInstalled, readAnswer, summarize } from "./lib/reviews.js";
@@ -83,6 +83,9 @@ export default class ReviewBadge extends View {
   /** @type {Summary | null} */
   summary = null;
 
+  /** The width last asked of the badge's block */
+  blockWidth = 0;
+
   /**
    * @param {unknown} _props
    * @param {AsyncContext} context
@@ -113,11 +116,24 @@ export default class ReviewBadge extends View {
     }
   }
 
+  /**
+   * A layout block keeps the width the layout gives it, so the badge sets its own: its width and the bar's end padding.
+   * The badge then touches the button before it and ends where the terminal sheet below ends, whatever its count
+   * @param {number} badgeWidth window pixels, which the window's zoom scales from the layout's
+   */
+  fitBlock(badgeWidth) {
+    const px = badgeWidth / (Number(settings().zoom) || 1) + Size.BAR_END_PADDING;
+    if (px === this.blockWidth) return;
+    this.blockWidth = px;
+    run("layout.resize", { id: MOD, px });
+  }
+
   render() {
     const colors = /** @type {Theme} */ (theme());
     return h_flex()
       .size_full()
       .pr(Size.BAR_END_PADDING)
+      .justify_end()
       .items_end()
       .bg(colors.chrome)
       // The tab bar's band, so the badge lines up with Files and Changes whatever the bar's height
@@ -144,6 +160,7 @@ export default class ReviewBadge extends View {
       // The bar around the badge drags the window, so the badge keeps its presses from the bar
       .on_mouse_down("left", (_event, context) => context.stop_propagation())
       .on_click((_event, context) => this.press(context))
+      .on_size_change((size) => this.fitBlock(size.width))
       .child(dot(this.summary?.state ?? BadgeState.FAILED, colors.muted))
       .when(count > 0, (element) => element.child(String(count)));
     return HoverCard.new(`${MOD}-tooltip`)

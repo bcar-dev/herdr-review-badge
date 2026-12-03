@@ -6,7 +6,7 @@ import { BadgeState } from "./enums.js";
  */
 export const Size = Object.freeze({
   BAND: 35,
-  BAR_END_PADDING: 10,
+  BAR_END_PADDING: 8,
   DOT: 16,
   GAP: 6,
   HEIGHT: 28,
