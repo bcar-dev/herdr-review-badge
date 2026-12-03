@@ -2,6 +2,7 @@
 export const MOD = "review-badge";
 
 export const REFRESH_EVERY_MS = 60_000;
+export const TOOLTIP_DELAY_MS = 750;
 export const REVIEWS_PER_SITE = 50;
 
 export const Opener = Object.freeze({ LINUX: "xdg-open", OTHER: "open" });

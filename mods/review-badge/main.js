@@ -1,12 +1,12 @@
 import { View, div } from "gpui-kit";
-import { h_flex } from "gpui-base";
+import { HoverCard, h_flex, v_flex } from "gpui-base";
 import { checking, exec, notify, theme, window } from "herdr";
-import { MOD, Opener, REFRESH_EVERY_MS } from "./config.js";
+import { MOD, Opener, REFRESH_EVERY_MS, TOOLTIP_DELAY_MS } from "./config.js";
 import { BadgeState, Platform } from "./enums.js";
 import { notInstalled, readAnswer, summarize } from "./lib/reviews.js";
 import * as messages from "./messages.js";
 import { SITES } from "./sites.js";
-import { DOT_COLORS, GLOW_ALPHA, PULSE, Size } from "./style.js";
+import { DOT_COLORS, PULSE, Size, Tooltip } from "./style.js";
 
 /** @param {Review[]} reviews */
 function openInBrowser(reviews) {
@@ -17,35 +17,35 @@ function openInBrowser(reviews) {
 }
 
 /**
- * @param {Color} color
- * @param {boolean} pulses
- */
-function glow(color, pulses) {
-  return div()
-    .absolute()
-    .inset_0()
-    .rounded_full()
-    .bg(/** @type {Color} */ (`${color}${GLOW_ALPHA}`))
-    .when(pulses, (element) => element.loop("opacity", PULSE));
-}
-
-/**
  * @param {BadgeState} state
  * @param {Color} grey
  */
 function dot(state, grey) {
-  const color = DOT_COLORS[state];
-  return h_flex()
-    .relative()
-    .size(Size.GLOW)
+  return div()
+    .size(Size.DOT)
     .flex_none()
-    .items_center()
-    .justify_center()
-    .when(color !== undefined, (element) => element.child(glow(color ?? grey, state === BadgeState.WAITING)))
-    .child(div()
-      .size(Size.DOT)
-      .rounded_full()
-      .bg(color ?? grey));
+    .rounded_full()
+    .bg(DOT_COLORS[state] ?? grey)
+    .when(state === BadgeState.WAITING, (element) => element.loop("opacity", PULSE));
+}
+
+/**
+ * Herdr's own `tooltip()` opens after a fixed half second, so the badge draws its tooltip in a card that opens later
+ * @param {string} text
+ * @param {Theme} colors
+ */
+function tooltipCard(text, colors) {
+  return v_flex()
+    .px(Tooltip.PADDING_X)
+    .py(Tooltip.PADDING_Y)
+    .rounded(Tooltip.RADIUS)
+    .bg(colors.popover)
+    .border_1()
+    .border_color(colors.border)
+    .shadow_md()
+    .text_size(Size.TEXT)
+    .text_color(colors.foreground)
+    .children(text.split("\n").map((line) => div().child(line)));
 }
 
 export default class ReviewBadge extends View {
@@ -97,7 +97,7 @@ export default class ReviewBadge extends View {
   /** @param {Theme} colors */
   badge(colors) {
     const count = this.summary?.reviews.length ?? 0;
-    return h_flex()
+    const pill = h_flex()
       .id(MOD)
       .h(Size.HEIGHT)
       .px(Size.PADDING)
@@ -108,11 +108,14 @@ export default class ReviewBadge extends View {
       .text_size(Size.TEXT)
       .text_color(colors.foreground)
       .hover((style) => style.bg(colors.hover))
-      .tooltip(this.summary?.tooltip ?? messages.CHECKING)
       // The bar around the badge drags the window, so the badge keeps its presses from the bar
       .on_mouse_down("left", (_event, context) => context.stop_propagation())
       .on_click((_event, context) => this.press(context))
       .child(dot(this.summary?.state ?? BadgeState.FAILED, colors.muted))
       .when(count > 0, (element) => element.child(String(count)));
+    return HoverCard.new(`${MOD}-tooltip`)
+      .open_delay(TOOLTIP_DELAY_MS)
+      .trigger(pill)
+      .content(tooltipCard(this.summary?.tooltip ?? messages.CHECKING, colors));
   }
 }

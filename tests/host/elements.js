@@ -49,7 +49,8 @@ function styled(restyle) {
 function record(node, proxy, name, values) {
   if (name === "id") {
     node.id = values[0];
-  } else if (name === "child") {
+  } else if (name === "child" || name === "trigger" || name === "content") {
+    // A slot is drawn by its component, not as a child; the stand-in keeps it among the children so tests reach it
     node.children.push(values[0]);
   } else if (name === "children") {
     node.children.push(...values[0]);

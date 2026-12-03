@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03
+
+### Changed
+
+- The dot is a 16 px solid circle. While reviews wait, it fades out completely and back every 5 seconds.
+- The tooltip opens after 0.75 s instead of 0.5 s.
+
 ## 2026-12-02
 
 ### Added

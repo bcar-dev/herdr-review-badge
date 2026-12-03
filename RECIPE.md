@@ -1,8 +1,8 @@
 # Review badge
 
 A small badge at the right end of the top bar that tells you whether pull requests on GitHub or merge requests on
-GitLab wait for your review. An orange dot with a count and a slow glow means reviews wait; a green dot with a steady
-glow means none does. A click opens every waiting request in the browser.
+GitLab wait for your review. An orange dot with a count that slowly fades in and out means reviews wait; a still
+green dot means none does. A click opens every waiting request in the browser.
 
 ![Review badge](preview.png)
 
@@ -15,13 +15,15 @@ text in the theme's foreground color. Under the pointer it takes the theme's hov
 
 The badge holds a dot and, while reviews wait, their count:
 
-- **Reviews wait:** an 8 px orange dot (`#ff9f0a`) in the middle of a 16 px orange circle at 40 % opacity (the glow).
-  The glow's opacity swings from 0.2 to 1 and back every 5 seconds, ease-in-out. The count follows the dot ("4").
-- **None waits:** an 8 px green dot (`#30d158`) in a 16 px green glow at 40 %, still. No count.
+- **Reviews wait:** a 16 px solid orange circle (`#ff9f0a`). Its opacity swings from 0 to 1 and back every 5 seconds,
+  ease-in-out: it vanishes at the low point and shows full orange at the high point. The count follows it ("4").
+- **None waits:** a 16 px solid green circle (`#30d158`), still. No count.
 - **The badge cannot tell:** before the first answer, or when every site failed or no tool is installed. An 8 px dot
-  in the theme's muted color, no glow, no count.
+  in the theme's muted color, 16 px, still, no count.
 
-The tooltip, on hover, says:
+After the pointer rests on the badge for 0.75 s, a tooltip card opens below it: 9 px padding a side and 6 px above and
+below, 8 px corners, the theme's popover color, a 1 px border in the theme's border color, a medium shadow, 12 px text
+in the foreground color, one line each. It says:
 
 - before the first answer: "Checking for reviews"
 - reviews wait: "4 reviews waiting" ("1 review waiting" for one), then one line per request, "• " and its title, then
@@ -44,7 +46,7 @@ The tooltip, on hover, says:
 - A click while reviews wait opens every one of them in the browser, one tab each. A click in any other state checks
   again at once.
 - A press on the badge never drags the window, though the block around it does.
-- Nothing moves but the waiting glow; a new request only changes the count.
+- Nothing moves but the waiting dot; a new request only changes the count.
 
 ## Built from
 
@@ -70,8 +72,8 @@ layout already has such a row, add the badge's block at its end:
 - `lib/reviews.js`: free of Herdr. `readAnswer(site, result)` turns a tool's exit code and output into the site's
   requests or its error; `notInstalled(site)`; `summarize(answers)` gives the state, the requests and the tooltip.
 - `messages.js` holds every text above, `style.js` the sizes (`Size.HEIGHT = 26`, `Size.PADDING = 8`,
-  `Size.GAP = 6`, `Size.TEXT = 12`, `Size.DOT = 8`, `Size.GLOW = 16`, `Size.BORDER = 1`,
-  `Size.BAR_END_PADDING = 10`), the two colors by state, the glow's alpha `GLOW_ALPHA = "66"` and the pulse,
+  `Size.GAP = 6`, `Size.TEXT = 12`, `Size.DOT = 16`, `Size.BORDER = 1`, `Size.BAR_END_PADDING = 10`), the two colors
+  by state and the pulse,
   `config.js` the timings and the openers, `enums.js` the states (`clear`, `failed`, `waiting`), `types.d.ts` the
   shapes.
 
@@ -86,9 +88,10 @@ layout already has such a row, add the badge's block at its end:
 - The browser: `open <url>` on macOS, `xdg-open <url>` on Linux (`window().platform`).
 
 **From Herdr:** `exec`, `checking`, `theme`, `window`, `notify` from `herdr`; `View` and `div` from `gpui-kit`;
-`h_flex` from `gpui-base`; `context.spawn`, `context.timer.every`, `context.notify`, `context.stop_propagation`. The
-glow is a `div` with `absolute()`, `inset_0()`, `rounded_full()` behind the dot, pulsing with
-`loop("opacity", { from: 0.2, to: 1, period: 5000 })`. No icons or images.
+`h_flex`, `v_flex` and `HoverCard` from `gpui-base`; `context.spawn`, `context.timer.every`, `context.notify`,
+`context.stop_propagation`. The dot is a `div` with `rounded_full()`; the orange one pulses with
+`loop("opacity", { from: 0, to: 1, period: 5000 })`. The badge is the `trigger` of a `HoverCard` with
+`open_delay(TOOLTIP_DELAY_MS)`, `TOOLTIP_DELAY_MS = 750`, and the card is its `content`. No icons or images.
 
 ## Watch out
 
@@ -101,23 +104,25 @@ glow is a `div` with `absolute()`, `inset_0()`, `rounded_full()` behind the dot,
   files and apps.
 - **`review-requested:@me` also matches requests to the person's teams.** `user-review-requested:@me` matches only
   requests by name, which is what the badge counts.
-- **Herdr has no colored shadow.** The glow is a translucent circle drawn behind the dot, not a shadow.
 - **The block drags the window** (`window_drag`), so the badge stops its own `on_mouse_down("left")`, or a click
   starts a drag instead.
+- **Herdr's `tooltip()` always opens after half a second.** For a longer wait, draw the tooltip as the content of a
+  `HoverCard` and set its `open_delay`. A `HoverCard` draws nothing of its own, so the card needs its own box.
 - **Start nothing while `checking()` is true,** or the work outlives `herdr-app check`.
 - **Herdr does not watch a linked mod folder.** After a change, touch its link in `mods/` to reload it.
-- **Limits:** 50 requests a site; no Windows opener, so a click there only shows "Could not open <url>"; the tooltip
-  is text only, so the titles cannot be clicked one by one.
+- **Limits:** 50 requests a site; no Windows opener, so a click there only shows "Could not open <url>"; the tooltip's
+  titles cannot be clicked one by one.
 - **It assumes** `gh` signed in to github.com and `glab` signed in to gitlab.com, as the person uses them.
 
 ## Done when
 
 - `herdr-app check mods/review-badge` passes.
 - With requests waiting, the badge shows an orange dot and the count that the two commands above return together,
-  and its glow brightens and fades every 5 seconds.
-- With none waiting, the dot is green, its glow still, and no count shows.
+  and the dot fades out completely and back to full orange every 5 seconds.
+- With none waiting, the dot is solid green and still, and no count shows.
 - With `gh` missing and nothing waiting on GitLab, the dot is green; with both tools missing, it is grey and the
   tooltip says "Install gh or glab".
+- Resting the pointer on the badge opens the tooltip card after 0.75 s, not before.
 - A click while orange opens each request in its own browser tab; a click while green or grey asks the sites again.
 - Pressing and dragging on the badge does not move the window; dragging on the block beside it does.
 - A review requested from the person shows in the count within a minute, and submitting the review removes it

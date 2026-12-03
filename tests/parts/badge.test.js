@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
-import { REFRESH_EVERY_MS } from "../../mods/review-badge/config.js";
+import { REFRESH_EVERY_MS, TOOLTIP_DELAY_MS } from "../../mods/review-badge/config.js";
 import { DOT_COLORS, PULSE, Size } from "../../mods/review-badge/style.js";
-import { click, find, send, text, walk } from "../host/elements.js";
+import { click, find, send, text, texts, walk } from "../host/elements.js";
 import { host, reset } from "../host/herdr.js";
 import { mount } from "../host/mount.js";
 
@@ -40,6 +40,20 @@ function badge(root) {
 }
 
 /** @param {NativeElement} root */
+function hoverCard(root) {
+  return find(root, "review-badge-tooltip");
+}
+
+/**
+ * The tooltip's lines, read from the card the hover opens: its trigger comes first among the stand-in's children
+ * @param {NativeElement} root
+ */
+function tooltip(root) {
+  const [, card] = hoverCard(root).$.children;
+  return texts(card).join("\n");
+}
+
+/** @param {NativeElement} root */
 function dotColor(root) {
   return [...walk(badge(root))].find((node) => node.$.style.size === Size.DOT).$.style.bg;
 }
@@ -55,30 +69,36 @@ function opened() {
 
 beforeEach(() => reset());
 
-it("asks both sites, then shows an orange pulsing dot and the count while reviews wait", async () => {
+it("asks both sites, then shows an orange dot that fades in and out, and the count, while reviews wait", async () => {
   const { draw } = await badgeWith({ gh: GITHUB_WAITING, glab: GITLAB_WAITING });
   assert.deepEqual(host.ran.map(({ command }) => command), ["gh", "glab"]);
   const root = draw();
   assert.equal(dotColor(root), DOT_COLORS.waiting);
   assert.deepEqual(pulse(root), ["opacity", PULSE]);
   assert.equal(text(badge(root)), "2");
-  assert.equal(badge(root).$.style.tooltip, "2 reviews waiting\n• Fix login\n• Add export");
+  assert.equal(tooltip(root), "2 reviews waiting\n• Fix login\n• Add export");
 });
 
-it("shows a green dot with a steady glow and no count when nothing waits", async () => {
+it("shows a still green dot and no count when nothing waits", async () => {
   const root = (await badgeWith({ gh: GITHUB_EMPTY, glab: GITLAB_EMPTY })).draw();
   assert.equal(dotColor(root), DOT_COLORS.clear);
   assert.equal(pulse(root), null);
   assert.equal(text(badge(root)), "");
-  assert.equal(badge(root).$.style.tooltip, "No review waiting");
+  assert.equal(tooltip(root), "No review waiting");
 });
 
-it("shows a grey dot with no glow until the sites answer", () => {
+it("shows a still grey dot until the sites answer", () => {
   sitesAnswer({ gh: GITHUB_EMPTY, glab: GITLAB_EMPTY });
   const root = mount().draw();
   assert.equal(dotColor(root), "theme.muted");
-  assert.equal([...walk(badge(root))].length, 3, "the badge, the dot's box and the dot: no glow");
-  assert.equal(badge(root).$.style.tooltip, "Checking for reviews");
+  assert.equal(pulse(root), null);
+  assert.equal(tooltip(root), "Checking for reviews");
+});
+
+it("opens its tooltip after the pointer rests on it for 0.75 s", async () => {
+  const root = (await badgeWith({ gh: GITHUB_EMPTY, glab: GITLAB_EMPTY })).draw();
+  assert.equal(hoverCard(root).$.style.open_delay, TOOLTIP_DELAY_MS);
+  assert.equal(TOOLTIP_DELAY_MS, 750);
 });
 
 it("leaves out a site whose tool is not installed", async () => {

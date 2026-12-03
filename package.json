@@ -1,6 +1,6 @@
 {
   "name": "herdr-review-badge",
-  "version": "2026.12.02",
+  "version": "2026.12.03",
   "description": "A Herdr mod: a top-bar badge for the pull and merge requests waiting for your review.",
   "license": "MIT",
   "private": true,

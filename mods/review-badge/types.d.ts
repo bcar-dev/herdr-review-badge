@@ -14,7 +14,7 @@ type Color = import("gpui-kit").Color;
  * The theme's colors the badge draws with. Herdr types its answer as any name, so the names are listed here: a
  * misspelled one fails the type check instead of drawing nothing
  */
-type Theme = Record<"border" | "chrome" | "foreground" | "hover" | "muted", Color>;
+type Theme = Record<"border" | "chrome" | "foreground" | "hover" | "muted" | "popover", Color>;
 
 type BadgeState = import("./enums.js").BadgeState;
 

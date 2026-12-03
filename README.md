@@ -5,7 +5,7 @@ GitHub or merge requests on GitLab wait for your review.
 
 ![Review badge](preview.png)
 
-- An orange dot with a count means reviews wait for you. Its glow brightens and fades every 5 seconds.
+- An orange dot with a count means reviews wait for you. The dot fades out and back every 5 seconds.
 - A green dot means none waits.
 - A grey dot means the badge cannot tell yet, or a site failed to answer. Hover it to see why.
 
@@ -83,7 +83,7 @@ mods/review-badge/
   sites.js         everything that names GitHub or GitLab: the commands, the queries, where an answer keeps a request
   lib/reviews.js   how the badge reads an answer and sums the answers up; free of Herdr
   messages.js      every text the badge shows
-  style.js         sizes, colors and the glow
+  style.js         sizes, colors and the pulse
   config.js        timings and limits, and the program that opens the browser
   enums.js         the closed sets of strings the files pass around
   types.d.ts       the shapes the files pass around, for the type check
