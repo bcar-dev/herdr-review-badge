@@ -46,7 +46,8 @@ pnpm run link
 ```
 
 Then add its block to the top bar of your layout (`layouts/<name>.json` in your Herdr folder), in the `top` row. To
-place it right of the Linear panel's button, put it after the `linear-button` block. Herdr's own `main` layout has no
+place it right of the Linear panel's button, put it after the `linear-button` block, and set that block to 74 px so the
+button and the badge touch, as Files and Changes do. Herdr's own `main` layout has no
 `top` row. Clone `main` and wrap its `tabs` block in a `top` row, as "The layout" in the [recipe](RECIPE.md) shows.
 The badge is styled for Herdr 0.1.19's tab bar and lines up with its Files and Changes buttons.
 
