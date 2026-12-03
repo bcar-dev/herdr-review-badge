@@ -74,7 +74,7 @@ function tooltipCard(text, colors) {
     .border_1()
     .border_color(colors.border)
     .shadow_md()
-    .text_size(Size.TEXT)
+    .text_size(Tooltip.TEXT)
     .text_color(colors.foreground)
     .children(text.split("\n").map((line) => div().child(line)));
 }
@@ -118,11 +118,13 @@ export default class ReviewBadge extends View {
     return h_flex()
       .size_full()
       .pr(Size.BAR_END_PADDING)
-      .items_center()
+      .items_end()
       .bg(colors.chrome)
-      .border_b(Size.BORDER)
-      .border_color(colors.border)
-      .child(this.badge(colors));
+      // The tab bar's band, so the badge lines up with Files and Changes whatever the bar's height
+      .child(h_flex()
+        .h(Size.BAND)
+        .items_center()
+        .child(this.badge(colors)));
   }
 
   /** @param {Theme} colors */
@@ -135,7 +137,7 @@ export default class ReviewBadge extends View {
       .gap(Size.GAP)
       .flex_none()
       .items_center()
-      .rounded_full()
+      .rounded(Size.RADIUS)
       .text_size(Size.TEXT)
       .text_color(colors.foreground)
       .hover((style) => style.bg(colors.hover))

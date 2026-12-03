@@ -1,17 +1,21 @@
 import { BadgeState } from "./enums.js";
 
-/** Pixels. The badge's height, padding and text match the top-bar buttons beside it */
+/**
+ * Pixels. The badge copies the Files and Changes buttons of Herdr's tab bar (its `sheet-tabs` mod): their height,
+ * padding, corners and text, in a band `BAND` high along the bar's bottom
+ */
 export const Size = Object.freeze({
+  BAND: 35,
   BAR_END_PADDING: 10,
-  BORDER: 1,
   DOT: 16,
   GAP: 6,
-  HEIGHT: 26,
-  PADDING: 8,
-  TEXT: 12,
+  HEIGHT: 28,
+  PADDING: 9,
+  RADIUS: 7,
+  TEXT: 12.5,
 });
 
-export const Tooltip = Object.freeze({ PADDING_X: 9, PADDING_Y: 6, RADIUS: 8 });
+export const Tooltip = Object.freeze({ PADDING_X: 9, PADDING_Y: 6, RADIUS: 8, TEXT: 12 });
 
 /**
  * Drawn whatever the theme. A state without a color uses the theme's muted color

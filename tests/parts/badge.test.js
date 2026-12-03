@@ -106,6 +106,13 @@ it("shows a grey dot in a still glare until the sites answer", () => {
   assert.equal(tooltip(root), "Checking for reviews");
 });
 
+it("matches the tab bar's Files and Changes buttons, in the band along the bar's bottom", () => {
+  const root = mount().draw();
+  const band = /** @type {NativeElement} */ (root.$.children[0]);
+  const { h, px, rounded, text_size: textSize } = badge(root).$.style;
+  assert.deepEqual([root.$.style.items_end, band.$.style.h, h, px, rounded, textSize], [true, 35, 28, 9, 7, 12.5]);
+});
+
 it("opens its tooltip after the pointer rests on it for 0.75 s", async () => {
   const root = (await badgeWith({ gh: GITHUB_EMPTY, glab: GITLAB_EMPTY })).draw();
   assert.equal(hoverCard(root).$.style.open_delay, TOOLTIP_DELAY_MS);
