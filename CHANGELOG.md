@@ -4,6 +4,9 @@
 
 ### Changed
 
+- The badge matches the Files and Changes buttons of Herdr 0.1.19's tab bar: 28 px high, 7 px corners, 9 px padding,
+  12.5 px text. It sits in the bar's bottom 35 px, so it lines up with them. The block no longer draws a bottom border.
+- `vendor/herdr/gpui-kit.d.ts` comes from Herdr 0.1.19.
 - The dot is a 16 px solid circle with a soft glare. While reviews wait, the dot stays still and a wider glow around
   it fades out completely and back every 5 seconds.
 - The tooltip opens after 0.75 s instead of 0.5 s.

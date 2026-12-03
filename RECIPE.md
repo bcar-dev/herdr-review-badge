@@ -8,10 +8,11 @@ green dot with a still glare means none does. A click opens every waiting reques
 
 ## What you see
 
-A 56 px block at the right end of the 42 px top bar, after the tab bar (and after any other top-bar button). The block
-is filled with the theme's chrome color, has a 1 px bottom border in the theme's border color, and keeps 10 px free at
-its right. At its left sits the badge: 26 px high with round ends, 8 px padding a side, its parts 6 px apart, 12 px
-text in the theme's foreground color. Under the pointer it takes the theme's hover color.
+A 56 px block at the right end of the 46 px top bar, after the tab bar (and after any other top-bar button). The block
+is filled with the theme's chrome color, with no border, and keeps 10 px free at its right. The badge sits at its left,
+centered in the bar's bottom 35 px, where the tab bar centers its Files and Changes buttons. It looks like them: 28 px
+high, 7 px corners, 9 px padding a side, its parts 6 px apart, 12.5 px text in the theme's foreground color. Under the
+pointer it takes the theme's hover color.
 
 The badge holds a 16 px solid dot in a halo and, while reviews wait, their count. The halo is rings of the dot's color
 at 10 % opacity, each 1 px wider than the last; where they overlap the color adds up, so the halo fades outward.
@@ -53,10 +54,10 @@ in the foreground color, one line each. It says:
 ## Built from
 
 **The layout.** The badge is one block in the person's layout; it ships no layout and no keys. Shipped layouts are
-read-only, so work in a clone (`herdr-app do layout.clone '{"name":"main","as":"main-badge"}'`). In Herdr's `main`,
-the tab bar is the block `tabs` (42 px, `window_drag`) at the top of the `work` column. Replace it with a row `top`
-(`"size": { "px": 42 }`) holding `tabs` (`"size": { "weight": 1 }`, `window_drag`) and the badge's block. If the
-layout already has such a row, add the badge's block at its end:
+read-only, so work in a clone (`herdr-app do layout.clone '{"name":"main","as":"main-badge"}'`). In Herdr 0.1.19's
+`main`, the tab bar is the block `tabs` (`sheet-tabs`, 46 px, `window_drag`) at the top of the `work` column. Replace it
+with a row `top` (`"size": { "px": 46 }`, `"resizable": false`) holding `tabs` (`"size": { "weight": 1 }`,
+`window_drag`) and the badge's block. If the layout already has such a row, add the badge's block at its end:
 
 ```json
 { "id": "review-badge", "type": "block", "content": { "mod": "review-badge" }, "size": { "px": 56 },
@@ -73,12 +74,12 @@ layout already has such a row, add the badge's block at its end:
   `{ title, url }` for each request. At most `REVIEWS_PER_SITE = 50` requests a site.
 - `lib/reviews.js`: free of Herdr. `readAnswer(site, result)` turns a tool's exit code and output into the site's
   requests or its error; `notInstalled(site)`; `summarize(answers)` gives the state, the requests and the tooltip.
-- `messages.js` holds every text above. `style.js` holds the sizes (`Size.HEIGHT = 26`, `Size.PADDING = 8`,
-  `Size.GAP = 6`, `Size.TEXT = 12`, `Size.DOT = 16`, `Size.BORDER = 1`, `Size.BAR_END_PADDING = 10`), the tooltip
-  card's box (`Tooltip.PADDING_X = 9`, `Tooltip.PADDING_Y = 6`, `Tooltip.RADIUS = 8`), the two colors by state, the
-  halo (`Halo.ALPHA = "1a"`, `Halo.STEP = 1`, `Halo.GLARE_REACH = 3`, `Halo.GLOW_REACH = 5`) and the pulse.
-  `config.js` holds the timings and the openers, `enums.js` the states (`clear`, `failed`, `waiting`), `types.d.ts`
-  the shapes.
+- `messages.js` holds every text above. `style.js` holds the sizes (`Size.BAND = 35`, `Size.HEIGHT = 28`,
+  `Size.PADDING = 9`, `Size.RADIUS = 7`, `Size.GAP = 6`, `Size.TEXT = 12.5`, `Size.DOT = 16`,
+  `Size.BAR_END_PADDING = 10`), the tooltip card's box (`Tooltip.PADDING_X = 9`, `Tooltip.PADDING_Y = 6`,
+  `Tooltip.RADIUS = 8`, `Tooltip.TEXT = 12`), the two colors by state, the halo (`Halo.ALPHA = "1a"`, `Halo.STEP = 1`,
+  `Halo.GLARE_REACH = 3`, `Halo.GLOW_REACH = 5`) and the pulse. `config.js` holds the timings and the openers,
+  `enums.js` the states (`clear`, `failed`, `waiting`), `types.d.ts` the shapes.
 
 **The programs it runs,** with `exec` from `herdr`. Through them it reaches api.github.com and gitlab.com.
 
@@ -100,6 +101,8 @@ layout already has such a row, add the badge's block at its end:
 
 ## Watch out
 
+- **Center the badge in the bar's bottom 35 px, not in the whole block.** Herdr's tab bar draws its buttons there, so a
+  badge centered in the 46 px block sits 5 px higher than Files and Changes.
 - **Herdr draws no radial gradient or colored shadow.** A soft halo is stacked rings of a faint color; one
   translucent circle reads as a flat disc.
 - **Pulse the halo, not the dot.** An opacity loop on the dot makes the dot itself vanish.
@@ -125,6 +128,7 @@ layout already has such a row, add the badge's block at its end:
 ## Done when
 
 - `herdr-app check mods/review-badge` passes.
+- In Herdr 0.1.19's `main`, the badge sits level with the tab bar's Files and Changes buttons.
 - With requests waiting, the badge shows an orange dot and the count that the two commands above return together,
   and the dot stays still while its glow fades out completely and back every 5 seconds.
 - With none waiting, the dot is green in a still glare, and no count shows; grey has the same still glare.

@@ -46,7 +46,9 @@ pnpm run link
 ```
 
 Then add its block to the top bar of your layout (`layouts/<name>.json` in your Herdr folder), in the `top` row. To
-place it right of the Linear panel's button, put it after the `linear-button` block:
+place it right of the Linear panel's button, put it after the `linear-button` block. Herdr's own `main` layout has no
+`top` row. Clone `main` and wrap its `tabs` block in a `top` row, as "The layout" in the [recipe](RECIPE.md) shows.
+The badge is styled for Herdr 0.1.19's tab bar and lines up with its Files and Changes buttons.
 
 ```json
 { "id": "review-badge", "type": "block", "content": { "mod": "review-badge" }, "size": { "px": 56 },
@@ -93,8 +95,8 @@ tests/
   parts/           the badge: what it draws, and what a click does
 ```
 
-CI has no Herdr, so it type-checks against the copy of `gpui-kit.d.ts` in `vendor/herdr/`. Refresh it after a Herdr
-update: `cp mods/review-badge/gpui-kit.d.ts vendor/herdr/`.
+CI has no Herdr, so it type-checks against the copy of `gpui-kit.d.ts` in `vendor/herdr/`, taken from Herdr 0.1.19.
+Refresh it after a Herdr update: `cp mods/review-badge/gpui-kit.d.ts vendor/herdr/`.
 
 The [changelog](CHANGELOG.md) lists what changed. The version in `package.json` is the date of the latest changelog
 entry.
