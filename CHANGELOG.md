@@ -4,7 +4,8 @@
 
 ### Changed
 
-- The dot is a 16 px solid circle. While reviews wait, it fades out completely and back every 5 seconds.
+- The dot is a 16 px solid circle with a soft glare. While reviews wait, the dot stays still and a wider glow around
+  it fades out completely and back every 5 seconds.
 - The tooltip opens after 0.75 s instead of 0.5 s.
 
 ## 2026-12-02

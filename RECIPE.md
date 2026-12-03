@@ -1,8 +1,8 @@
 # Review badge
 
 A small badge at the right end of the top bar that tells you whether pull requests on GitHub or merge requests on
-GitLab wait for your review. An orange dot with a count that slowly fades in and out means reviews wait; a still
-green dot means none does. A click opens every waiting request in the browser.
+GitLab wait for your review. An orange dot with a count, in a glow that slowly comes and goes, means reviews wait; a
+green dot with a still glare means none does. A click opens every waiting request in the browser.
 
 ![Review badge](preview.png)
 
@@ -13,13 +13,15 @@ is filled with the theme's chrome color, has a 1 px bottom border in the theme's
 its right. At its left sits the badge: 26 px high with round ends, 8 px padding a side, its parts 6 px apart, 12 px
 text in the theme's foreground color. Under the pointer it takes the theme's hover color.
 
-The badge holds a dot and, while reviews wait, their count:
+The badge holds a 16 px solid dot in a halo and, while reviews wait, their count. The halo is rings of the dot's color
+at 10 % opacity, each 1 px wider than the last; where they overlap the color adds up, so the halo fades outward.
 
-- **Reviews wait:** a 16 px solid orange circle (`#ff9f0a`). Its opacity swings from 0 to 1 and back every 5 seconds,
-  ease-in-out: it vanishes at the low point and shows full orange at the high point. The count follows it ("4").
-- **None waits:** a 16 px solid green circle (`#30d158`), still. No count.
-- **The badge cannot tell:** before the first answer, or when every site failed or no tool is installed. An 8 px dot
-  in the theme's muted color, 16 px, still, no count.
+- **Reviews wait:** an orange dot (`#ff9f0a`) that stays still, in a glow of 5 rings, reaching 5 px past its edge. The
+  glow's opacity swings from 0 to 1 and back every 5 seconds, ease-in-out: gone at the low point, full at the high
+  point. The count follows the dot ("4").
+- **None waits:** a green dot (`#30d158`) in a still glare of 3 rings, reaching 3 px past its edge. No count.
+- **The badge cannot tell:** before the first answer, or when every site failed or no tool is installed. A dot in the
+  theme's muted color, in the same still glare. No count.
 
 After the pointer rests on the badge for 0.75 s, a tooltip card opens below it: 9 px padding a side and 6 px above and
 below, 8 px corners, the theme's popover color, a 1 px border in the theme's border color, a medium shadow, 12 px text
@@ -46,7 +48,7 @@ in the foreground color, one line each. It says:
 - A click while reviews wait opens every one of them in the browser, one tab each. A click in any other state checks
   again at once.
 - A press on the badge never drags the window, though the block around it does.
-- Nothing moves but the waiting dot; a new request only changes the count.
+- Nothing moves but the waiting glow; a new request only changes the count.
 
 ## Built from
 
@@ -73,7 +75,8 @@ layout already has such a row, add the badge's block at its end:
   requests or its error; `notInstalled(site)`; `summarize(answers)` gives the state, the requests and the tooltip.
 - `messages.js` holds every text above, `style.js` the sizes (`Size.HEIGHT = 26`, `Size.PADDING = 8`,
   `Size.GAP = 6`, `Size.TEXT = 12`, `Size.DOT = 16`, `Size.BORDER = 1`, `Size.BAR_END_PADDING = 10`), the two colors
-  by state and the pulse,
+  by state, the halo (`Halo.ALPHA = "1a"`, `Halo.STEP = 1`, `Halo.GLARE_REACH = 3`, `Halo.GLOW_REACH = 5`) and the
+  pulse,
   `config.js` the timings and the openers, `enums.js` the states (`clear`, `failed`, `waiting`), `types.d.ts` the
   shapes.
 
@@ -89,12 +92,17 @@ layout already has such a row, add the badge's block at its end:
 
 **From Herdr:** `exec`, `checking`, `theme`, `window`, `notify` from `herdr`; `View` and `div` from `gpui-kit`;
 `h_flex`, `v_flex` and `HoverCard` from `gpui-base`; `context.spawn`, `context.timer.every`, `context.notify`,
-`context.stop_propagation`. The dot is a `div` with `rounded_full()`; the orange one pulses with
+`context.stop_propagation`. The dot is a 16 px `relative()` box holding the halo, then the dot itself
+(`absolute()`, `inset_0()`, `rounded_full()`). The halo is an `absolute()`, `inset_0()` box of rings, each
+`absolute()` at `top(-n)` and `left(-n)`, `size(16 + 2n)`, `rounded_full()`; the waiting one pulses with
 `loop("opacity", { from: 0, to: 1, period: 5000 })`. The badge is the `trigger` of a `HoverCard` with
 `open_delay(TOOLTIP_DELAY_MS)`, `TOOLTIP_DELAY_MS = 750`, and the card is its `content`. No icons or images.
 
 ## Watch out
 
+- **Herdr draws no radial gradient, blur or colored shadow.** A soft halo is stacked rings of a faint color; one
+  translucent circle reads as a flat disc.
+- **Pulse the halo, not the dot.** An opacity loop on the dot makes the dot itself vanish.
 - **Write `mod.json` before `main.js`.** Herdr docks a new mod folder the first time it sees it; without
   `"place": "none"` it adds a fixed copy to the layout's root.
 - **A missing program rejects `exec`; a failing one resolves** with a nonzero code. Treat the rejection as "not
@@ -118,8 +126,8 @@ layout already has such a row, add the badge's block at its end:
 
 - `herdr-app check mods/review-badge` passes.
 - With requests waiting, the badge shows an orange dot and the count that the two commands above return together,
-  and the dot fades out completely and back to full orange every 5 seconds.
-- With none waiting, the dot is solid green and still, and no count shows.
+  and the dot stays still while its glow fades out completely and back every 5 seconds.
+- With none waiting, the dot is green in a still glare, and no count shows; grey has the same still glare.
 - With `gh` missing and nothing waiting on GitLab, the dot is green; with both tools missing, it is grey and the
   tooltip says "Install gh or glab".
 - Resting the pointer on the badge opens the tooltip card after 0.75 s, not before.

@@ -5,7 +5,7 @@ GitHub or merge requests on GitLab wait for your review.
 
 ![Review badge](preview.png)
 
-- An orange dot with a count means reviews wait for you. The dot fades out and back every 5 seconds.
+- An orange dot with a count means reviews wait for you. Its glow comes and goes every 5 seconds.
 - A green dot means none waits.
 - A grey dot means the badge cannot tell yet, or a site failed to answer. Hover it to see why.
 

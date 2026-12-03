@@ -6,7 +6,7 @@ import { BadgeState, Platform } from "./enums.js";
 import { notInstalled, readAnswer, summarize } from "./lib/reviews.js";
 import * as messages from "./messages.js";
 import { SITES } from "./sites.js";
-import { DOT_COLORS, PULSE, Size, Tooltip } from "./style.js";
+import { DOT_COLORS, Halo, PULSE, Size, Tooltip } from "./style.js";
 
 /** @param {Review[]} reviews */
 function openInBrowser(reviews) {
@@ -17,16 +17,47 @@ function openInBrowser(reviews) {
 }
 
 /**
+ * @param {Color} color
+ * @param {number} reach pixels past the dot's edge
+ * @param {boolean} pulses
+ */
+function halo(color, reach, pulses) {
+  const tint = /** @type {Color} */ (`${color.slice(0, "#rrggbb".length)}${Halo.ALPHA}`);
+  const rings = [];
+  for (let past = Halo.STEP; past <= reach; past += Halo.STEP) {
+    rings.push(div()
+      .absolute()
+      .top(-past)
+      .left(-past)
+      .size(Size.DOT + 2 * past)
+      .rounded_full()
+      .bg(tint));
+  }
+  return div()
+    .absolute()
+    .inset_0()
+    .children(rings)
+    .when(pulses, (element) => element.loop("opacity", PULSE));
+}
+
+/**
  * @param {BadgeState} state
  * @param {Color} grey
  */
 function dot(state, grey) {
+  const color = DOT_COLORS[state] ?? grey;
+  const waiting = state === BadgeState.WAITING;
   return div()
+    .relative()
     .size(Size.DOT)
     .flex_none()
-    .rounded_full()
-    .bg(DOT_COLORS[state] ?? grey)
-    .when(state === BadgeState.WAITING, (element) => element.loop("opacity", PULSE));
+    .child(halo(color, waiting ? Halo.GLOW_REACH : Halo.GLARE_REACH, waiting))
+    .child(div()
+      .id(`${MOD}-dot`)
+      .absolute()
+      .inset_0()
+      .rounded_full()
+      .bg(color));
 }
 
 /**

@@ -22,5 +22,12 @@ export const DOT_COLORS = Object.freeze({
   [BadgeState.CLEAR]: "#30d158",
 });
 
-/** The waiting dot fades out completely, then back to its full color */
+/**
+ * Rings around the dot, 1 px wider each, of the dot's color at this hex alpha (10 %). Where they overlap the color adds
+ * up, so the halo fades outward: Herdr draws no radial gradient or blur. The waiting glow reaches further than the
+ * glare
+ */
+export const Halo = Object.freeze({ ALPHA: "1a", GLARE_REACH: 3, GLOW_REACH: 5, STEP: 1 });
+
+/** The waiting glow fades out completely, then back to its full strength; the dot stays still */
 export const PULSE = Object.freeze({ from: 0, to: 1, period: 5_000 });

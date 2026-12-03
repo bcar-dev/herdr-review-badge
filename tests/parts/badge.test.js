@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import { REFRESH_EVERY_MS, TOOLTIP_DELAY_MS } from "../../mods/review-badge/config.js";
-import { DOT_COLORS, PULSE, Size } from "../../mods/review-badge/style.js";
+import { DOT_COLORS, Halo, PULSE } from "../../mods/review-badge/style.js";
 import { click, find, send, text, texts, walk } from "../host/elements.js";
 import { host, reset } from "../host/herdr.js";
 import { mount } from "../host/mount.js";
@@ -55,12 +55,26 @@ function tooltip(root) {
 
 /** @param {NativeElement} root */
 function dotColor(root) {
-  return [...walk(badge(root))].find((node) => node.$.style.size === Size.DOT).$.style.bg;
+  return find(root, "review-badge-dot").$.style.bg;
+}
+
+/** @param {NativeElement} root */
+function dotPulses(root) {
+  return "loop" in find(root, "review-badge-dot").$.style;
 }
 
 /** @param {NativeElement} root */
 function pulse(root) {
   return [...walk(badge(root))].find((node) => node.$.style.loop)?.$.style.loop ?? null;
+}
+
+/**
+ * The halo's rings: the elements of the badge drawn with the dot's color at the halo's alpha
+ * @param {NativeElement} root
+ */
+function rings(root) {
+  const tint = `${dotColor(root).slice(0, "#rrggbb".length)}${Halo.ALPHA}`;
+  return [...walk(badge(root))].filter((node) => node.$.style.bg === tint).length;
 }
 
 function opened() {
@@ -69,29 +83,33 @@ function opened() {
 
 beforeEach(() => reset());
 
-it("asks both sites, then shows an orange dot that fades in and out, and the count, while reviews wait", async () => {
+it("asks both sites, then shows a still orange dot in a pulsing glow, and the count, while reviews wait", async () => {
   const { draw } = await badgeWith({ gh: GITHUB_WAITING, glab: GITLAB_WAITING });
   assert.deepEqual(host.ran.map(({ command }) => command), ["gh", "glab"]);
   const root = draw();
   assert.equal(dotColor(root), DOT_COLORS.waiting);
+  assert.equal(dotPulses(root), false);
   assert.deepEqual(pulse(root), ["opacity", PULSE]);
+  assert.equal(rings(root), Halo.GLOW_REACH);
   assert.equal(text(badge(root)), "2");
   assert.equal(tooltip(root), "2 reviews waiting\n• Fix login\n• Add export");
 });
 
-it("shows a still green dot and no count when nothing waits", async () => {
+it("shows a green dot in a still glare, and no count, when nothing waits", async () => {
   const root = (await badgeWith({ gh: GITHUB_EMPTY, glab: GITLAB_EMPTY })).draw();
   assert.equal(dotColor(root), DOT_COLORS.clear);
   assert.equal(pulse(root), null);
+  assert.equal(rings(root), Halo.GLARE_REACH);
   assert.equal(text(badge(root)), "");
   assert.equal(tooltip(root), "No review waiting");
 });
 
-it("shows a still grey dot until the sites answer", () => {
+it("shows a grey dot in a still glare until the sites answer", () => {
   sitesAnswer({ gh: GITHUB_EMPTY, glab: GITLAB_EMPTY });
   const root = mount().draw();
   assert.equal(dotColor(root), "theme.muted");
   assert.equal(pulse(root), null);
+  assert.equal(rings(root), Halo.GLARE_REACH);
   assert.equal(tooltip(root), "Checking for reviews");
 });
 
