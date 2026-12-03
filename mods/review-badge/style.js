@@ -23,11 +23,10 @@ export const DOT_COLORS = Object.freeze({
 });
 
 /**
- * Rings around the dot, 1 px wider each, of the dot's color at this hex alpha (10 %). Where they overlap the color adds
- * up, so the halo fades outward: Herdr draws no radial gradient or blur. The waiting glow reaches further than the
- * glare
+ * Rings of the dot's color at ALPHA (a hex alpha, 10 %), one every STEP pixels past the dot's edge, out to a reach.
+ * Their overlap stacks the color near the dot and fades it outward. Herdr has no radial gradient or colored shadow that
+ * would draw this in one element
  */
 export const Halo = Object.freeze({ ALPHA: "1a", GLARE_REACH: 3, GLOW_REACH: 5, STEP: 1 });
 
-/** The waiting glow fades out completely, then back to its full strength; the dot stays still */
 export const PULSE = Object.freeze({ from: 0, to: 1, period: 5_000 });

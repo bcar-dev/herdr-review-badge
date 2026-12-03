@@ -68,10 +68,7 @@ function pulse(root) {
   return [...walk(badge(root))].find((node) => node.$.style.loop)?.$.style.loop ?? null;
 }
 
-/**
- * The halo's rings: the elements of the badge drawn with the dot's color at the halo's alpha
- * @param {NativeElement} root
- */
+/** @param {NativeElement} root */
 function rings(root) {
   const tint = `${dotColor(root).slice(0, "#rrggbb".length)}${Halo.ALPHA}`;
   return [...walk(badge(root))].filter((node) => node.$.style.bg === tint).length;

@@ -100,7 +100,7 @@ layout already has such a row, add the badge's block at its end:
 
 ## Watch out
 
-- **Herdr draws no radial gradient, blur or colored shadow.** A soft halo is stacked rings of a faint color; one
+- **Herdr draws no radial gradient or colored shadow.** A soft halo is stacked rings of a faint color; one
   translucent circle reads as a flat disc.
 - **Pulse the halo, not the dot.** An opacity loop on the dot makes the dot itself vanish.
 - **Write `mod.json` before `main.js`.** Herdr docks a new mod folder the first time it sees it; without
