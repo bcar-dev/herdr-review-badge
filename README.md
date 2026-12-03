@@ -83,7 +83,7 @@ mods/review-badge/
   sites.js         everything that names GitHub or GitLab: the commands, the queries, where an answer keeps a request
   lib/reviews.js   how the badge reads an answer and sums the answers up; free of Herdr
   messages.js      every text the badge shows
-  style.js         sizes, colors and the pulse
+  style.js         sizes, colors, the halo, the pulse and the tooltip card's box
   config.js        timings and limits, and the program that opens the browser
   enums.js         the closed sets of strings the files pass around
   types.d.ts       the shapes the files pass around, for the type check

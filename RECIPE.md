@@ -73,12 +73,12 @@ layout already has such a row, add the badge's block at its end:
   `{ title, url }` for each request. At most `REVIEWS_PER_SITE = 50` requests a site.
 - `lib/reviews.js`: free of Herdr. `readAnswer(site, result)` turns a tool's exit code and output into the site's
   requests or its error; `notInstalled(site)`; `summarize(answers)` gives the state, the requests and the tooltip.
-- `messages.js` holds every text above, `style.js` the sizes (`Size.HEIGHT = 26`, `Size.PADDING = 8`,
-  `Size.GAP = 6`, `Size.TEXT = 12`, `Size.DOT = 16`, `Size.BORDER = 1`, `Size.BAR_END_PADDING = 10`), the two colors
-  by state, the halo (`Halo.ALPHA = "1a"`, `Halo.STEP = 1`, `Halo.GLARE_REACH = 3`, `Halo.GLOW_REACH = 5`) and the
-  pulse,
-  `config.js` the timings and the openers, `enums.js` the states (`clear`, `failed`, `waiting`), `types.d.ts` the
-  shapes.
+- `messages.js` holds every text above. `style.js` holds the sizes (`Size.HEIGHT = 26`, `Size.PADDING = 8`,
+  `Size.GAP = 6`, `Size.TEXT = 12`, `Size.DOT = 16`, `Size.BORDER = 1`, `Size.BAR_END_PADDING = 10`), the tooltip
+  card's box (`Tooltip.PADDING_X = 9`, `Tooltip.PADDING_Y = 6`, `Tooltip.RADIUS = 8`), the two colors by state, the
+  halo (`Halo.ALPHA = "1a"`, `Halo.STEP = 1`, `Halo.GLARE_REACH = 3`, `Halo.GLOW_REACH = 5`) and the pulse.
+  `config.js` holds the timings and the openers, `enums.js` the states (`clear`, `failed`, `waiting`), `types.d.ts`
+  the shapes.
 
 **The programs it runs,** with `exec` from `herdr`. Through them it reaches api.github.com and gitlab.com.
 
