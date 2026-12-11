@@ -97,8 +97,8 @@ tests/
   parts/           the badge: what it draws, and what a click does
 ```
 
-CI has no Herdr, so it type-checks against the copy of `gpui-kit.d.ts` in `vendor/herdr/`, taken from Herdr 0.1.19.
-Refresh it after a Herdr update: `cp mods/review-badge/gpui-kit.d.ts vendor/herdr/`.
+CI installs Herdr's latest release and runs its check first, which writes `gpui-kit.d.ts` into the mod's folder. The
+type check and the tests then run against that file, so they follow each Herdr release.
 
 The [changelog](CHANGELOG.md) lists what changed. The version in `package.json` is the date of the latest changelog
 entry.

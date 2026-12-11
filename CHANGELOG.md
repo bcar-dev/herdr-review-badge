@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-11
+
+### Changed
+
+- CI installs Herdr's latest release and type-checks and tests against the `gpui-kit.d.ts` it writes. The repository
+  no longer keeps a copy in `vendor/herdr/`. Herdr's check of the mod now fails the run.
+
 ## 2026-12-03
 
 ### Changed

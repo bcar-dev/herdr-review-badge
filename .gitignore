@@ -1,6 +1,5 @@
-# Herdr writes this file into a mod folder. CI uses the copy in vendor/herdr/
+# Herdr writes this file into a mod folder
 gpui-kit.d.ts
-!vendor/herdr/gpui-kit.d.ts
 *.error
 
 node_modules/
