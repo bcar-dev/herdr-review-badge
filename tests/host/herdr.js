@@ -8,6 +8,7 @@ export function reset(changes = {}) {
   Object.assign(host, {
     platform: "macos",
     zoom: 1,
+    props: {},
     checking: false,
     ran: [],
     commands: [],
@@ -27,6 +28,9 @@ export function window() {
 }
 export function settings() {
   return { zoom: host.zoom };
+}
+export function props() {
+  return host.props;
 }
 export function checking() {
   return host.checking;

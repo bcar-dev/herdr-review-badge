@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { HoverCard, h_flex, v_flex } from "gpui-base";
-import { checking, exec, notify, run, settings, theme, window } from "herdr";
+import { checking, exec, notify, props, run, settings, theme, window } from "herdr";
 import { MOD, Opener, REFRESH_EVERY_MS, TOOLTIP_DELAY_MS } from "./config.js";
 import { BadgeState, Platform } from "./enums.js";
 import { notInstalled, readAnswer, summarize } from "./lib/reviews.js";
@@ -86,11 +86,21 @@ export default class ReviewBadge extends View {
   /** The width last asked of the badge's block */
   blockWidth = 0;
 
+  /** The space after the pill, from the block's props (`end_padding`) */
+  endPadding = Size.BAR_END_PADDING;
+
+  /** The pill's width from the block's props (`width`), so the top bar's buttons share one size */
+  width = /** @type {number | null} */ (null);
+
   /**
    * @param {unknown} _props
    * @param {AsyncContext} context
    */
   init(_props, context) {
+    const width = Number(props()?.width);
+    this.width = width > 0 ? width : null;
+    const end = props()?.end_padding;
+    if (end !== undefined) this.endPadding = Math.max(0, Number(end) || 0);
     // `herdr-app check` draws the badge once and ends: work started now would outlive it
     if (checking()) return;
     this.refresh(context);
@@ -122,7 +132,7 @@ export default class ReviewBadge extends View {
    * @param {number} badgeWidth window pixels, which the window's zoom scales from the layout's
    */
   fitBlock(badgeWidth) {
-    const px = badgeWidth / (Number(settings().zoom) || 1) + Size.BAR_END_PADDING;
+    const px = badgeWidth / (Number(settings().zoom) || 1) + this.endPadding;
     if (px === this.blockWidth) return;
     this.blockWidth = px;
     run("layout.resize", { id: MOD, px });
@@ -132,7 +142,7 @@ export default class ReviewBadge extends View {
     const colors = /** @type {Theme} */ (theme());
     return h_flex()
       .size_full()
-      .pr(Size.BAR_END_PADDING)
+      .pr(this.endPadding)
       .justify_end()
       .items_end()
       .bg(colors.chrome)
@@ -149,10 +159,11 @@ export default class ReviewBadge extends View {
     const pill = h_flex()
       .id(MOD)
       .h(Size.HEIGHT)
-      .px(Size.PADDING)
+      .px(this.width === null ? Size.PADDING : 0)
       .gap(Size.GAP)
       .flex_none()
       .items_center()
+      .when(this.width !== null, (element) => element.w(/** @type {number} */ (this.width)).justify_center())
       .rounded(Size.RADIUS)
       .text_size(Size.TEXT)
       .text_color(colors.foreground)
