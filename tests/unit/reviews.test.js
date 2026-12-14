@@ -5,8 +5,8 @@ import { notInstalled, readAnswer, summarize } from "../../mods/review-badge/lib
 import { SITES } from "../../mods/review-badge/sites.js";
 
 const [GITHUB, GITLAB] = SITES;
-const GITHUB_PULL = "https://github.com/acme/app/pull/7";
-const GITLAB_MERGE = "https://gitlab.com/acme/app/-/merge_requests/3";
+const GITHUB_PULL = "https://github.com/example/app/pull/7";
+const GITLAB_MERGE = "https://gitlab.com/example/app/-/merge_requests/3";
 
 /**
  * @param {unknown} answer
@@ -74,4 +74,11 @@ it("leaves out a site whose tool is not installed, so a user of one site still s
 it("asks for a tool when none is installed", () => {
   const summary = summarize(SITES.map(notInstalled));
   assert.deepEqual(summary, { state: BadgeState.FAILED, reviews: [], tooltip: "Install gh or glab" });
+});
+
+it("shows the made-up reviews of a preview as waiting, from both sites", async () => {
+  const { SAMPLE_ANSWERS } = await import("../../mods/review-badge/lib/samples.js");
+  const summary = summarize([...SAMPLE_ANSWERS]);
+  assert.equal(summary.state, BadgeState.WAITING);
+  assert.equal(summary.reviews.length, 3);
 });

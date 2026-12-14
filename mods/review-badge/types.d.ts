@@ -1,31 +1,32 @@
-// The shapes the mod's files pass around, for the checker only (jsconfig.json): Herdr never loads this file
-// Everything here is global: nothing is imported or exported, so any file can name these types in its JSDoc comments
-
-// Herdr's types that the mod's files name. They are named here, not imported by the files: Herdr takes an import of
-// "gpui-kit" for a real one even in a comment, and writes gpui-kit.d.ts beside that file
+/**
+ * Herdr's view context. The types here are global, since nothing in this file is imported or exported, so any file can
+ * name them in its JSDoc comments. Herdr's own types are named here for the mod's files, which never import them.
+ * Herdr takes an import of "gpui-kit" for a real one, even inside a comment, and then writes gpui-kit.d.ts beside the
+ * file that has it.
+ */
 type Context = import("gpui-kit").Context;
 type AsyncContext = import("gpui-kit").AsyncContext;
 type NativeElement = import("gpui-kit").NativeElement;
 
-/** A color as Herdr's style methods take it: "#rrggbb" or "#rrggbbaa" */
+/** Herdr's style methods take a color written "#rrggbb" or "#rrggbbaa". */
 type Color = import("gpui-kit").Color;
 
 /**
- * The theme's colors the badge draws with. Herdr types its answer as any name, so the names are listed here: a
- * misspelled one fails the type check instead of drawing nothing
+ * The badge draws with these colors of the theme. Herdr types the answer of `theme()` as a record with any string as
+ * a key, so this type lists the names. A misspelled name then fails the type check instead of drawing nothing.
  */
-type Theme = Record<"border" | "chrome" | "foreground" | "hover" | "muted" | "popover", Color>;
+type Theme = Record<"background" | "border" | "chrome" | "foreground" | "hover" | "muted", Color>;
 
 type BadgeState = import("./enums.js").BadgeState;
 
-/** A pull or merge request waiting for the user's review */
+/** Each Review is a pull or merge request that waits for the user's review. */
 interface Review {
   title: string;
-  /** Always a web page (https), the only kind of address a click hands to the system */
+  /** The address of the request's web page starts with https, since a click passes only web addresses to the system. */
   url: string;
 }
 
-/** What a program printed, and how it ended, as Herdr's `exec` answers */
+/** Herdr's `exec` returns what a program printed and the code it ended with. */
 interface CommandResult {
   code: number;
   stdout: string;
@@ -37,7 +38,8 @@ interface Site {
   command: string;
   args: string[];
   /**
-   * An answer of another shape throws, which readAnswer reports as an answer it cannot read
+   * Turns the parsed answer of the site's tool into reviews. It throws on an answer of another shape, and readAnswer
+   * then reports an answer it cannot read.
    */
   read: (answer: any) => Review[];
 }
@@ -59,4 +61,17 @@ interface Summary {
   state: BadgeState;
   reviews: Review[];
   tooltip: string;
+}
+
+/** The layout gives these props to the badge's block. It may leave out each one or give it any type. */
+interface BlockProps {
+  end_padding?: unknown;
+  preview?: unknown;
+  width?: unknown;
+}
+
+/** The view runs these handlers when the badge is pressed or changes size. */
+interface BadgeHandlers {
+  press(context: Context): void;
+  resize(width: number): void;
 }

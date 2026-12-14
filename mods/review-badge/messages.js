@@ -1,5 +1,9 @@
 export const CHECKING = "Checking for reviews";
 export const NOTHING_WAITING = "No review waiting";
+/** The card starts with this line while reviews wait. It says what a click on the badge does. */
+export const OPEN_REVIEWS = "Click to open Pull/Merge requests";
+/** Separates the lines of the tooltip, and the lines that a tool prints. */
+export const LINE_BREAK = "\n";
 
 /** @param {number} count */
 export function waiting(count) {

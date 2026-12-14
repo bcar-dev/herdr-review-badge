@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12
+
+### Changed
+
+- The code is split into small modules by concern, and every code comment is a JSDoc block. The badge works as before.
+- Tests: every file of the mod is fully covered, preview and layout props included, and `pnpm coverage` shows it. CI
+  fails when coverage drops under 98 % of lines, branches or functions, instead of 95 % of lines and 90 % of branches
+  and functions.
+
 ## 2026-12-11
 
 ### Changed

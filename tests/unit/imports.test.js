@@ -5,16 +5,26 @@ import { it } from "node:test";
 
 const MOD = new URL("../../mods/review-badge", import.meta.url).pathname;
 const IMPORT = /^import[^"]*"([^"]+)";$/gm;
-const HOST_MODULES = ["herdr", "gpui-kit", "gpui-base"];
+const ENCODING = "utf8";
+const SOURCE_EXTENSION = ".js";
+/** Starts every import of one of the mod's own files. */
+const RELATIVE = ".";
+/** Starts the path of every file in lib/, which must stay free of Herdr. */
+const LIB = "lib/";
+/** @type {readonly string[]} */
+const HOST_MODULES = Object.freeze(["herdr", "gpui-kit", "gpui-base"]);
 
-/** @return {Map<string, string[]>} each file of the mod, by its path in the mod, and what it imports */
+/**
+ * Maps each file of the mod, by its path in the mod, to what it imports.
+ * @return {Map<string, string[]>}
+ */
 function imports() {
   const found = new Map();
   for (const entry of readdirSync(MOD, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith(".js")) continue;
+    if (!entry.isFile() || !entry.name.endsWith(SOURCE_EXTENSION)) continue;
     const path = relative(MOD, join(entry.parentPath, entry.name));
-    const names = [...readFileSync(join(MOD, path), "utf8")
-      .matchAll(IMPORT)].map(([, name]) => (name.startsWith(".") ? join(dirname(path), name) : name));
+    const names = [...readFileSync(join(MOD, path), ENCODING)
+      .matchAll(IMPORT)].map(([, name]) => (name.startsWith(RELATIVE) ? join(dirname(path), name) : name));
     found.set(path, names);
   }
   return found;
@@ -44,14 +54,19 @@ it("has no file that imports itself back through others", () => {
 
 it("keeps lib/ free of Herdr, so node runs its rules", () => {
   const graph = imports();
-  /** @param {string} path @param {Set<string>} seen @return {string[]} the modules of Herdr it reaches */
+  /**
+   * Returns the modules of Herdr that a file reaches through its imports.
+   * @param {string} path
+   * @param {Set<string>} seen
+   * @return {string[]}
+   */
   const reached = (path, seen = new Set()) => {
     if (HOST_MODULES.includes(path)) return [path];
     if (seen.has(path)) return [];
     seen.add(path);
     return (graph.get(path) ?? []).flatMap((next) => reached(next, seen));
   };
-  const leaks = [...graph.keys()].filter((path) => path.startsWith("lib/"))
+  const leaks = [...graph.keys()].filter((path) => path.startsWith(LIB))
     .flatMap((path) => reached(path)
       .map((name) => `${path} reaches ${name}`));
   assert.deepEqual(leaks, []);

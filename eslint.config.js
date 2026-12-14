@@ -4,14 +4,27 @@ import stylistic from "@stylistic/eslint-plugin";
 const HERDR = { console: "readonly", fetch: "readonly", localStorage: "readonly" };
 const NODE = { console: "readonly", process: "readonly", URL: "readonly", setImmediate: "readonly" };
 
+/** A drawing function longer than this mixes several controls, so each control gets its own function. */
+const MAX_FUNCTION_LINES = 80;
+
+/** This project spells out these short names. GPUI code calls a context `cx`, for example. */
+const DENIED_NAMES = ["cb", "cx", "ctx", "el", "err", "evt", "fn", "idx", "msg", "tmp", "val"];
+
+/**
+ * These words may not start a comment. A comment marks a known limit with `shortcut:` instead, and says when to lift
+ * the limit.
+ */
+const WARNING_TERMS = ["todo", "fixme", "hack", "xxx"];
+
 export default [
   { ignores: ["node_modules/", "**/*.d.ts"] },
   js.configs.recommended,
   {
     files: ["mods/**/*.js"],
     languageOptions: { globals: HERDR },
-    // A drawing function longer than this mixes several controls: give each its own function
-    rules: { "max-lines-per-function": ["warn", { max: 80, skipBlankLines: true, skipComments: true }] },
+    rules: {
+      "max-lines-per-function": ["warn", { max: MAX_FUNCTION_LINES, skipBlankLines: true, skipComments: true }],
+    },
   },
   { files: ["tests/**/*.js"], languageOptions: { globals: NODE } },
   {
@@ -66,15 +79,13 @@ export default [
       "prefer-spread": "error",
       radix: "error",
       "@stylistic/spaced-comment": ["error", "always"],
-      // GPUI code calls a context `cx`; this project spells names out
-      "id-denylist": ["error", "cb", "cx", "ctx", "el", "err", "evt", "fn", "idx", "msg", "tmp", "val"],
+      "id-denylist": ["error", ...DENIED_NAMES],
       "id-length": ["error", { min: 2, properties: "never", exceptions: ["_", "x", "y"] }],
       "@stylistic/indent": ["error", 2, { MemberExpression: 1, SwitchCase: 1, flatTernaryExpressions: true }],
       "@stylistic/newline-per-chained-call": ["error", { ignoreChainWithDepth: 2 }],
       "no-inline-comments": ["error", { ignorePattern: "^\\* @(type|param) " }],
       "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrors: "none" }],
-      // Mark a known limit with a `shortcut:` comment that says when to lift it
-      "no-warning-comments": ["error", { terms: ["todo", "fixme", "hack", "xxx"], location: "start" }],
+      "no-warning-comments": ["error", { terms: WARNING_TERMS, location: "start" }],
     },
   },
 ];

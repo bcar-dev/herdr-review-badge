@@ -1,6 +1,7 @@
-// What the tests' stand-ins for Herdr add to Herdr's types, for the tests' type check only (tests/jsconfig.json).
-// The mod's own check never reads this file
-
+/**
+ * What a test stand-in for one of Herdr's elements recorded. The types here add the stand-ins to Herdr's types, for the
+ * tests' type check only
+ */
 interface Recorded {
   kind: string;
   args: unknown[];
@@ -16,7 +17,7 @@ interface Recorded {
 
 declare module "gpui-kit" {
   interface NativeElement {
-    /** What the stand-in recorded; Herdr's own elements have no such field */
+    /** Holds what the stand-in recorded. Herdr's own elements have no such field. */
     $: Recorded;
   }
 }
