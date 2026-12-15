@@ -5,7 +5,11 @@ import { registerHooks } from "node:module";
  * `node --import`, and the hook below answers each import of those modules with its stand-in.
  * @type {Readonly<Record<string, string>>}
  */
-const STAND_INS = Object.freeze({ herdr: "./herdr.js", "gpui-kit": "./gpui-kit.js", "gpui-base": "./gpui-base.js" });
+export const STAND_INS = Object.freeze({
+  herdr: "./herdr.js",
+  "gpui-kit": "./gpui-kit.js",
+  "gpui-base": "./gpui-base.js",
+});
 
 registerHooks({
   resolve(specifier, context, next) {

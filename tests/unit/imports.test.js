@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { it } from "node:test";
+import { STAND_INS } from "../host/register.js";
 
 const MOD = new URL("../../mods/review-badge", import.meta.url).pathname;
 const IMPORT = /^import[^"]*"([^"]+)";$/gm;
@@ -11,8 +12,8 @@ const SOURCE_EXTENSION = ".js";
 const RELATIVE = ".";
 /** Starts the path of every file in lib/, which must stay free of Herdr. */
 const LIB = "lib/";
-/** @type {readonly string[]} */
-const HOST_MODULES = Object.freeze(["herdr", "gpui-kit", "gpui-base"]);
+/** The modules that Herdr gives a mod, which the tests replace with stand-ins. */
+const HOST_MODULES = Object.keys(STAND_INS);
 
 /**
  * Maps each file of the mod, by its path in the mod, to what it imports.

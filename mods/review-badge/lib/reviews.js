@@ -47,7 +47,7 @@ export function notInstalled(site) {
  * Combines the sites' answers into the badge's state, the waiting reviews and the tooltip's text. A waiting review
  * makes the state waiting even when a site failed, so the badge still shows the reviews of one site while the other is
  * down.
- * @param {SiteAnswer[]} answers
+ * @param {readonly SiteAnswer[]} answers
  * @return {Summary}
  */
 export function summarize(answers) {
@@ -65,4 +65,14 @@ export function summarize(answers) {
   }
   if (errors.length > 0) return { state: BadgeState.FAILED, reviews, tooltip: errors.join(messages.LINE_BREAK) };
   return { state: BadgeState.CLEAR, reviews, tooltip: messages.NOTHING_WAITING };
+}
+
+/**
+ * Tells whether a press on the badge opens the reviews, which it does while they wait. The tooltip then says so. In any
+ * other state, a press asks the sites again. The summary is null until the sites first answer.
+ * @param {Summary | null} summary
+ * @return {summary is Summary & { state: typeof BadgeState.WAITING }}
+ */
+export function pressOpensReviews(summary) {
+  return summary?.state === BadgeState.WAITING;
 }

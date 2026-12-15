@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { beforeEach, it } from "node:test";
 import { Opener, REFRESH_EVERY_MS, TOOLTIP_DELAY_MS } from "../../mods/review-badge/config.js";
 import { Command, ElementId, Platform } from "../../mods/review-badge/enums.js";
-import { DOT_COLORS, HEX_RGB_LENGTH, Halo, PULSE, Tooltip } from "../../mods/review-badge/style.js";
-import { click, find, send, text, texts, walk } from "../host/elements.js";
+import { haloTint } from "../../mods/review-badge/draw/dot.js";
+import { LINE_BREAK } from "../../mods/review-badge/messages.js";
+import { DOT_COLORS, Halo, PULSE, Tooltip } from "../../mods/review-badge/style.js";
+import { ElementEvent, click, find, send, text, texts, walk } from "../host/elements.js";
 import { host, reset, sendCommand } from "../host/herdr.js";
 import { mount } from "../host/mount.js";
 
@@ -17,11 +19,8 @@ const GITHUB_EMPTY = { items: [] };
 const GITLAB_EMPTY = { data: { currentUser: { reviewRequestedMergeRequests: { nodes: [] } } } };
 /** @type {readonly string[]} */
 const OPENERS = Object.freeze(Object.values(Opener));
-const LINE_BREAK = "\n";
 /** An element's .loop() call records this style. */
 const LOOP = "loop";
-/** A test sends these events to the badge. */
-const BadgeEvent = Object.freeze({ LEFT_DOWN: "on_mouse_down:left", SIZE_CHANGE: "on_size_change" });
 
 /**
  * Answers each site's tool with what it prints. A tool given no answer is not installed.
@@ -77,12 +76,12 @@ function dotPulses(root) {
 
 /** @param {NativeElement} root */
 function pulse(root) {
-  return [...walk(badge(root))].find((node) => node.$.style.loop)?.$.style.loop ?? null;
+  return [...walk(badge(root))].find((node) => LOOP in node.$.style)?.$.style[LOOP] ?? null;
 }
 
 /** @param {NativeElement} root */
 function rings(root) {
-  const tint = `${dotColor(root).slice(0, HEX_RGB_LENGTH)}${Halo.ALPHA}`;
+  const tint = haloTint(dotColor(root));
   return [...walk(badge(root))].filter((node) => node.$.style.bg === tint).length;
 }
 
@@ -135,7 +134,7 @@ it("sizes its block to its own width and the bar's end padding, once a width", (
   const { draw, context } = mount();
   const root = draw();
   for (const width of [34, 34, 47.5]) {
-    send(root, badge(root), BadgeEvent.SIZE_CHANGE, { width, height: 28 }, context);
+    send(root, badge(root), ElementEvent.SIZE_CHANGE, { width, height: 28 }, context);
   }
   assert.deepEqual(host.commands, [
     { name: "layout.resize", args: { id: "review-badge", px: 42 } },
@@ -155,7 +154,7 @@ it("sizes its block in layout pixels when the window is zoomed", () => {
   reset({ zoom: 1.25 });
   const { draw, context } = mount();
   const root = draw();
-  send(root, badge(root), BadgeEvent.SIZE_CHANGE, { width: 42.5, height: 35 }, context);
+  send(root, badge(root), ElementEvent.SIZE_CHANGE, { width: 42.5, height: 35 }, context);
   assert.deepEqual(host.commands, [{ name: "layout.resize", args: { id: "review-badge", px: 42 } }]);
 });
 
@@ -164,7 +163,7 @@ it("ends its block where its end_padding prop says, or with the bar's padding wh
     reset({ props: { end_padding: padding } });
     const { draw, context } = mount();
     const root = draw();
-    send(root, badge(root), BadgeEvent.SIZE_CHANGE, { width: 34, height: 28 }, context);
+    send(root, badge(root), ElementEvent.SIZE_CHANGE, { width: 34, height: 28 }, context);
     assert.deepEqual(host.commands, [{ name: "layout.resize", args: { id: "review-badge", px } }], String(padding));
   }
 });
@@ -173,7 +172,7 @@ it("sizes its block unzoomed, with the bar's padding, when the layout gives no p
   reset({ props: null, zoom: undefined });
   const { draw, context } = mount();
   const root = draw();
-  send(root, badge(root), BadgeEvent.SIZE_CHANGE, { width: 34, height: 28 }, context);
+  send(root, badge(root), ElementEvent.SIZE_CHANGE, { width: 34, height: 28 }, context);
   assert.deepEqual(host.commands, [{ name: "layout.resize", args: { id: "review-badge", px: 42 } }]);
 });
 
@@ -187,6 +186,17 @@ it("shows the made-up reviews of a preview, asks no site, and opens nothing on a
   sendCommand(Command.PRESS);
   await context.idle();
   assert.deepEqual([host.ran, context.timers], [[], []]);
+});
+
+it("keeps the props it started with, so a preview never opens its made-up reviews", async () => {
+  reset({ props: { preview: true } });
+  const { draw, context } = mount();
+  host.props = {};
+  const root = draw();
+  click(root, badge(root), context);
+  sendCommand(Command.PRESS);
+  await context.idle();
+  assert.deepEqual(host.ran, []);
 });
 
 it("opens its tooltip after the pointer rests on it for 0.75 s", async () => {
@@ -236,7 +246,7 @@ it("tells when the browser could not be reached", async () => {
 it("keeps its presses from the bar around it, which drags the window", async () => {
   const { draw, context } = await badgeWith({ gh: GITHUB_EMPTY, glab: GITLAB_EMPTY });
   const root = draw();
-  send(root, badge(root), BadgeEvent.LEFT_DOWN, {}, context);
+  send(root, badge(root), ElementEvent.LEFT_DOWN, {}, context);
   assert.equal(context.stopped, true);
 });
 

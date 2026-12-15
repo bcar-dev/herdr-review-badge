@@ -49,8 +49,19 @@ const RECORDED = "$";
 /** A stand-in has no `then` method, so `await` does not treat it as a promise. */
 const THEN = "then";
 
+/**
+ * A test sends these events to an element. The key of a mouse button's handler names the button after the method, as
+ * handlerKey writes it.
+ */
+export const ElementEvent = Object.freeze({
+  LEFT_DOWN: "on_mouse_down:left",
+  LEFT_UP: "on_mouse_up:left",
+  CLICK: "on_click",
+  SIZE_CHANGE: "on_size_change",
+});
+
 /** Herdr sends these events for a click, in this order. */
-const CLICK_EVENTS = Object.freeze(["on_mouse_down:left", "on_mouse_up:left", "on_click"]);
+const CLICK_EVENTS = Object.freeze([ElementEvent.LEFT_DOWN, ElementEvent.LEFT_UP, ElementEvent.CLICK]);
 
 const NO_KEYS = Object.freeze({ shift: false, control: false, alt: false, platform: false });
 

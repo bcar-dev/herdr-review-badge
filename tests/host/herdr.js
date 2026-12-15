@@ -1,5 +1,3 @@
-import { Platform } from "../../mods/review-badge/enums.js";
-
 /**
  * Holds the state of the fake app behind this module. A test sets what the app answers, and reads back what the mod
  * asked of it.
@@ -14,7 +12,8 @@ export function reset(changes = {}) {
      * test's loops only.
      */
     waiting: [],
-    platform: Platform.MAC,
+    /** Herdr's own name for macOS, as `window().platform` gives it. */
+    platform: "macos",
     zoom: 1,
     props: {},
     checking: false,

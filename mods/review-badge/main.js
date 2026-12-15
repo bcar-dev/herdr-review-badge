@@ -5,10 +5,10 @@ import { openInBrowser } from "./browser.js";
 import { MOD, REFRESH_EVERY_MS } from "./config.js";
 import { badgeWithTooltip } from "./draw/badge.js";
 import { block } from "./draw/block.js";
-import { BadgeState, Command, HerdrCommand } from "./enums.js";
-import { summarize } from "./lib/reviews.js";
+import { Command, HerdrCommand } from "./enums.js";
+import { pressOpensReviews, summarize } from "./lib/reviews.js";
 import { SAMPLE_ANSWERS } from "./lib/samples.js";
-import { endPadding, isPreview } from "./props.js";
+import { readProps } from "./props.js";
 
 /**
  * Converts window pixels to layout pixels. The window's zoom scales layout pixels into window pixels.
@@ -26,15 +26,23 @@ export default class ReviewBadge extends View {
   blockWidth = 0;
 
   /**
-   * Asks the sites now and every REFRESH_EVERY_MS, and listens for key commands. A preview shows the made-up reviews
-   * and reads nothing. While `herdr-app check` runs, the view starts nothing. That check draws the badge once and ends,
-   * and work started then would still run after it ends.
+   * Holds the block's props, which init reads once. A preview then stays a preview, so its made-up addresses never
+   * reach the browser.
+   * @type {Readonly<BadgeProps>}
+   */
+  badgeProps;
+
+  /**
+   * Reads the block's props, then asks the sites now and every REFRESH_EVERY_MS, and listens for key commands. A
+   * preview shows the made-up reviews and reads nothing. While `herdr-app check` runs, the view starts nothing. That
+   * check draws the badge once and ends, and work started then would still run after it ends.
    * @param {unknown} _props
    * @param {AsyncContext} context
    */
   init(_props, context) {
-    if (isPreview()) {
-      this.summary = summarize([...SAMPLE_ANSWERS]);
+    this.badgeProps = readProps();
+    if (this.badgeProps.preview) {
+      this.summary = summarize(SAMPLE_ANSWERS);
       return;
     }
     if (checking()) return;
@@ -72,8 +80,8 @@ export default class ReviewBadge extends View {
    * @param {Context} context
    */
   press(context) {
-    if (isPreview()) return;
-    if (this.summary?.state === BadgeState.WAITING) {
+    if (this.badgeProps.preview) return;
+    if (pressOpensReviews(this.summary)) {
       openInBrowser(this.summary.reviews);
     } else {
       this.refresh(context);
@@ -87,7 +95,7 @@ export default class ReviewBadge extends View {
    * @param {number} badgeWidth
    */
   fitBlock(badgeWidth) {
-    const px = layoutPixels(badgeWidth) + endPadding();
+    const px = layoutPixels(badgeWidth) + this.badgeProps.endPadding;
     if (px === this.blockWidth) return;
     this.blockWidth = px;
     run(HerdrCommand.RESIZE_BLOCK, { id: MOD, px });
@@ -95,7 +103,8 @@ export default class ReviewBadge extends View {
 
   render() {
     const colors = /** @type {Theme} */ (theme());
-    return block(colors, badgeWithTooltip(this.summary, colors, {
+    const { endPadding, width } = this.badgeProps;
+    return block(colors, endPadding, badgeWithTooltip(this.summary, colors, width, {
       press: (context) => this.press(context),
       resize: (width) => this.fitBlock(width),
     }));

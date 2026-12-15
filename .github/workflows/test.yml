@@ -31,9 +31,6 @@ jobs:
       - run: pnpm audit --audit-level high
       # HERDR_APP_HOME makes the stand-in for Herdr read the gpui-kit.d.ts that Herdr wrote, and it refuses element
       # methods that file does not list
-      - run: >-
-          node --import ./tests/host/register.js --test --experimental-test-coverage
-          --test-coverage-include="mods/**" --test-coverage-lines=98 --test-coverage-branches=98
-          --test-coverage-functions=98 "tests/**/*.test.js"
+      - run: pnpm coverage
         env:
           HERDR_APP_HOME: ${{ github.workspace }}/mods/review-badge

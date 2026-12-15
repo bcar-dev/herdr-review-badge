@@ -75,7 +75,7 @@ must be `review-badge`: the badge resizes the block by that id, and the 56 px on
   "window_drag": true }
 ```
 
-`content.props` takes three optional props, each read on every drawing:
+`content.props` takes three optional props, read once when the badge starts:
 
 - `width`: the badge's width in px, its content centered. A missing value, or one not above 0, leaves the badge its own
   width.
@@ -86,20 +86,21 @@ must be `review-badge`: the badge resizes the block by that id, and the 56 px on
 **The mod folder,** `mods/review-badge/`, plain JavaScript typed through JSDoc:
 
 - `mod.json`: `{ "place": "none", "title": "Review badge" }`.
-- `main.js`: the one `View` (`export default`). In a preview, `init` sums up the made-up answers and starts nothing
-  else. Otherwise, unless `checking()`, it asks the sites, sets `context.timer.every` to `REFRESH_EVERY_MS = 60_000`
-  and spawns a loop on `nextCommand()` that presses the badge on `"press"`. `render()` draws the block and the badge.
-  The badge's id is the folder's name, `MOD = "review-badge"`. The badge's `on_size_change` divides its width by
-  `settings().zoom` (it reports window pixels; a missing zoom counts as 1), adds the end padding and, when that
-  changes, runs `layout.resize` on the block `MOD` with `run`.
-- `ask.js` runs each site's tool and reads its answer. `browser.js` opens the requests. `props.js` reads the block's
-  props: `isPreview()`, `fixedWidth()`, `endPadding()`, with `props()` taken as `{}` when the layout gives none.
+- `main.js`: the one `View` (`export default`). `init` reads the block's props. In a preview, it sums up the made-up
+  answers and starts nothing else. Otherwise, unless `checking()`, it asks the sites, sets `context.timer.every` to
+  `REFRESH_EVERY_MS = 60_000` and spawns a loop on `nextCommand()` that presses the badge on `"press"`. `render()`
+  draws the block and the badge. The badge's id is the folder's name, `MOD = "review-badge"`. The badge's
+  `on_size_change` divides its width by `settings().zoom` (it reports window pixels; a missing zoom counts as 1), adds
+  the end padding and, when that changes, runs `layout.resize` on the block `MOD` with `run`.
+- `ask.js` runs each site's tool and reads its answer. `browser.js` opens the requests. `props.js`: `readProps()`
+  gives the block's props as `{ preview, width, endPadding }`, with `props()` taken as `{}` when the layout gives none.
   `draw/` holds the drawing, one file each for the block, the badge, the dot with its halo and the tooltip card.
 - `sites.js`: the two sites as `{ name, command, args, read }`, `read` taking the parsed JSON and returning
   `{ title, url }` for each request. At most `REVIEWS_PER_SITE = 50` requests a site.
 - `lib/reviews.js`: free of Herdr. `readAnswer(site, result)` turns a tool's exit code and output into the site's
   requests or its error, keeping only `https://` addresses; `notInstalled(site)`; `summarize(answers)` gives the
-  state, the requests and the tooltip. `lib/samples.js`: `SAMPLE_ANSWERS`, the made-up answers of a preview.
+  state, the requests and the tooltip; `pressOpensReviews(summary)` tells whether a press opens the requests, which it
+  does while they wait. `lib/samples.js`: `SAMPLE_ANSWERS`, the made-up answers of a preview.
 - `messages.js` holds every text above. `style.js` holds the sizes (`Size.BAND = 35`, `Size.HEIGHT = 28`,
   `Size.PADDING = 9`, `Size.RADIUS = 7`, `Size.GAP = 6`, `Size.TEXT = 12.5`, `Size.DOT = 16`,
   `Size.BAR_END_PADDING = 8`), the tooltip card's box (`Tooltip.PADDING_X = 9`, `Tooltip.PADDING_Y = 6`,

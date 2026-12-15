@@ -18,13 +18,21 @@ function ring(past, tint) {
 }
 
 /**
+ * Returns the color of the halo's rings: the dot's color at the opacity Halo.ALPHA.
+ * @param {Color} color
+ */
+export function haloTint(color) {
+  return /** @type {Color} */ (`${color.slice(0, HEX_RGB_LENGTH)}${Halo.ALPHA}`);
+}
+
+/**
  * Draws the halo's rings out to `reach` pixels past the dot's edge. The glow pulses, and the glare stays still.
  * @param {Color} color
  * @param {number} reach
  * @param {boolean} pulses
  */
 function halo(color, reach, pulses) {
-  const tint = /** @type {Color} */ (`${color.slice(0, HEX_RGB_LENGTH)}${Halo.ALPHA}`);
+  const tint = haloTint(color);
   const rings = [];
   for (let past = Halo.STEP; past <= reach; past += Halo.STEP) {
     rings.push(ring(past, tint));

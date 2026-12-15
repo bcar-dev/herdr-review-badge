@@ -96,7 +96,7 @@ mods/review-badge/
   main.js          the view, which asks every minute, answers a click or a key and sizes its block
   ask.js           runs each site's tool and reads its answer
   browser.js       opens the waiting requests in the browser
-  props.js         reads the block's props: preview, width and end_padding
+  props.js         reads the block's props once: preview, width and end_padding
   draw/block.js    the block, with the badge at its right end
   draw/badge.js    the badge, with the dot and the count, and its tooltip card
   draw/dot.js      the dot and its halo

@@ -70,6 +70,16 @@ interface BlockProps {
   width?: unknown;
 }
 
+/** The block's props as the badge uses them, read once when it starts, each one given a default. */
+interface BadgeProps {
+  /** `preview: true` shows the made-up reviews. */
+  preview: boolean;
+  /** The badge's fixed width in pixels, or null when it keeps its own width. */
+  width: number | null;
+  /** The space after the badge in pixels. */
+  endPadding: number;
+}
+
 /** The view runs these handlers when the badge is pressed or changes size. */
 interface BadgeHandlers {
   press(context: Context): void;

@@ -15,7 +15,7 @@ const GITLAB_QUERY = `{
   }
 }`;
 
-/** @type {readonly Site[]} */
+/** @type {readonly [Site, Site]} */
 export const SITES = Object.freeze([
   {
     name: "GitHub",
