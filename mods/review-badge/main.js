@@ -10,32 +10,20 @@ import { pressOpensReviews, summarize } from "./lib/reviews.js";
 import { SAMPLE_ANSWERS } from "./lib/samples.js";
 import { readProps } from "./props.js";
 
-/**
- * Converts window pixels to layout pixels. The window's zoom scales layout pixels into window pixels.
- * @param {number} windowPixels
- */
-function layoutPixels(windowPixels) {
-  return windowPixels / (Number(settings().zoom) || 1);
-}
-
 export default class ReviewBadge extends View {
   /** @type {Summary | null} */
   summary = null;
 
-  /** Holds the width that the view last asked Herdr to give the badge's block. */
   blockWidth = 0;
 
   /**
-   * Holds the block's props, which init reads once. A preview then stays a preview, so its made-up addresses never
-   * reach the browser.
+   * Read once, so a preview stays a preview and its made-up addresses never reach the browser.
    * @type {Readonly<BadgeProps>}
    */
   badgeProps;
 
   /**
-   * Reads the block's props, then asks the sites now and every REFRESH_EVERY_MS, and listens for key commands. A
-   * preview shows the made-up reviews and reads nothing. While `herdr-app check` runs, the view starts nothing. That
-   * check draws the badge once and ends, and work started then would still run after it ends.
+   * `herdr-app check` runs init for real, draws the badge once and ends. Work started then would outlive the check.
    * @param {unknown} _props
    * @param {AsyncContext} context
    */
@@ -52,7 +40,6 @@ export default class ReviewBadge extends View {
   }
 
   /**
-   * Waits for the commands that keys send to the mod. A key bound to "review-badge.press" does what a click does.
    * Herdr ends the loop at the call to `context.notify()` once a newer build of the mod runs.
    * @param {AsyncContext} context
    */
@@ -63,10 +50,7 @@ export default class ReviewBadge extends View {
     }
   }
 
-  /**
-   * Asks every site, then draws the badge again with their answers.
-   * @param {Context} context
-   */
+  /** @param {Context} context */
   refresh(context) {
     context.spawn(async (context) => {
       this.summary = summarize(await askSites());
@@ -74,11 +58,7 @@ export default class ReviewBadge extends View {
     });
   }
 
-  /**
-   * Runs on a click and on the press command. While reviews wait, it opens them in the browser. In any other state, it
-   * asks the sites again. In a preview, it does nothing, because the made-up reviews are not real requests.
-   * @param {Context} context
-   */
+  /** @param {Context} context */
   press(context) {
     if (this.badgeProps.preview) return;
     if (pressOpensReviews(this.summary)) {
@@ -89,13 +69,12 @@ export default class ReviewBadge extends View {
   }
 
   /**
-   * Sets the width of the badge's block to `badgeWidth`, the badge's width in window pixels, plus the end padding. A
-   * layout block keeps the width that the layout gives it, so the view sets the width itself. The badge then touches
-   * the button before it and ends where the terminal sheet below ends, whatever its count.
+   * A layout block keeps the width that the layout gives it, so the view sets the width itself. Herdr reports
+   * the badge's width in window pixels, which are layout pixels scaled by the window's zoom.
    * @param {number} badgeWidth
    */
   fitBlock(badgeWidth) {
-    const px = layoutPixels(badgeWidth) + this.badgeProps.endPadding;
+    const px = badgeWidth / (Number(settings().zoom) || 1) + this.badgeProps.endPadding;
     if (px === this.blockWidth) return;
     this.blockWidth = px;
     run(HerdrCommand.RESIZE_BLOCK, { id: MOD, px });

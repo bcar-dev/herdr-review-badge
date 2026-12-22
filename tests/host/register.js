@@ -1,8 +1,7 @@
 import { registerHooks } from "node:module";
 
 /**
- * The stand-ins beside this file for the modules that Herdr gives a mod. Node loads this file before the tests, through
- * `node --import`, and the hook below answers each import of those modules with its stand-in.
+ * Herdr gives a mod these modules, which Node cannot resolve.
  * @type {Readonly<Record<string, string>>}
  */
 export const STAND_INS = Object.freeze({

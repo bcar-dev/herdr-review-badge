@@ -7,7 +7,6 @@ const NODE = { console: "readonly", process: "readonly", URL: "readonly", setImm
 /** A drawing function longer than this mixes several controls, so each control gets its own function. */
 const MAX_FUNCTION_LINES = 80;
 
-/** This project spells out these short names. GPUI code calls a context `cx`, for example. */
 const DENIED_NAMES = ["cb", "cx", "ctx", "el", "err", "evt", "fn", "idx", "msg", "tmp", "val"];
 
 /**

@@ -10,11 +10,7 @@ const ENCODING = "utf8";
 const NEWLINE = "\n";
 const SOURCE_EXTENSION = ".js";
 
-/**
- * Matches a constant that RECIPE.md names with its value. RECIPE.md describes the mod down to some of its constants,
- * and each one it names must exist with the value it gives. A constant is written `NAME = value`. A step of a scale is
- * written `Scale.STEP = value`, and its object has `STEP: value`.
- */
+/** RECIPE.md writes a constant as `NAME = value`, and a step of a scale as `Scale.STEP = value`. */
 const NAMED_CONSTANT = /`(\w+)(?:\.(\w+))? = ([^`]+)`/g;
 
 /** @param {string} directory */

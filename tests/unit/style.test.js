@@ -10,40 +10,31 @@ const ROOT = new URL("../..", import.meta.url).pathname;
 const ENCODING = "utf8";
 const NEWLINE = "\n";
 const GIT = "git";
-/** These arguments make git list the tracked files and the new files that .gitignore does not list. */
 const GIT_FILES = Object.freeze(["ls-files", "--cached", "--others", "--exclude-standard"]);
 /**
  * Herdr writes this file, so the project does not wrap its lines.
  * @type {readonly string[]}
  */
 const SKIPPED = Object.freeze(["gpui-kit.d.ts"]);
-/** Starts each row of a Markdown table. A row cannot be broken. */
+/** A row of a Markdown table cannot be broken. */
 const TABLE_ROW = "|";
-/** Names the line of package.json that holds the package manager's name and its checksum, which cannot be broken. */
+/** The line holds a checksum, which cannot be broken. */
 const PACKAGE_MANAGER = '"packageManager"';
 const MARKDOWN = ".md";
 const PACKAGE_FILE = "package.json";
 const MOD_FOLDER = "mods/";
 const SOURCE_EXTENSION = ".js";
 const STYLE_FILE = "/style.js";
-/**
- * Matches a bare number other than zero in a call that sizes text, corners or gaps. The number can stand anywhere in
- * the call, for example in a ternary's branch or a sum. The call can set any corner, as `rounded_t` does.
- */
+/** The bare number can stand anywhere in the call, for example in a ternary's branch or a sum. Zero is allowed. */
 const BARE_SIZE = /\.(text_size|rounded\w*|gap)\([^)]*(?<![\w.])(?!0\b)\d/;
 const HEX_COLOR = /["'`]#[0-9a-f]{3,8}["'`]/i;
 
-/**
- * Lists git's files, new ones included, so that the files .gitignore lists, such as an editor's or a tool's own folder,
- * are left out.
- */
 function files() {
   return execFileSync(GIT, GIT_FILES, { cwd: ROOT, encoding: ENCODING })
     .split(NEWLINE)
     .filter((path) => CHECKED.test(basename(path)) && !SKIPPED.includes(basename(path)));
 }
 
-/** Tells whether a line may pass 120 characters. */
 function unbreakable(path, line) {
   return (path.endsWith(MARKDOWN) && line.startsWith(TABLE_ROW))
   || (path.endsWith(PACKAGE_FILE) && line.includes(PACKAGE_MANAGER));

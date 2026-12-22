@@ -2,9 +2,8 @@ import { h_flex } from "gpui-base";
 import { Size } from "../style.js";
 
 /**
- * Draws the badge's block in the theme's chrome color, with `badge` at its right end, `endPadding` pixels from the
- * block's end. The badge sits in a band along the bottom of the bar, the band where the tab bar centers its Files and
- * Changes buttons. The badge then lines up with those buttons whatever the bar's height.
+ * The tab bar centers its Files and Changes buttons in a band along the bottom of the bar. The badge sits in the same
+ * band, so it lines up with them whatever the bar's height.
  * @param {Theme} colors
  * @param {number} endPadding
  * @param {NativeElement} badge

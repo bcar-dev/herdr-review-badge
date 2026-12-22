@@ -1,10 +1,6 @@
 import Mod from "../../mods/review-badge/main.js";
 
-/**
- * Returns a stand-in for the context that Herdr passes to every callback. It has the members that the mod calls, not
- * every member of Herdr's context. A test waits for its tasks with `idle()`. Its repeating timers do not run by
- * themselves, and a test runs them with `tick()`.
- */
+/** The repeating timers do not run by themselves: a test runs them with `tick()`. */
 export function fakeContext() {
   const context = /** @type {FakeContext} */ (/** @type {unknown} */ ({
     notified: 0,
@@ -21,8 +17,8 @@ export function fakeContext() {
       every(ms, run) { context.timers.push({ ms, run }); },
     },
     /**
-     * Waits until the spawned tasks have ended. Everything the fake app answers settles within one turn of the event
-     * loop, so the wait ends once two turns leave the number of running tasks unchanged.
+     * Everything the fake app answers settles within one turn of the event loop, so the wait ends once two turns
+     * leave the number of running tasks unchanged.
      */
     async idle() {
       const turn = () => new Promise((resolve) => setImmediate(resolve));

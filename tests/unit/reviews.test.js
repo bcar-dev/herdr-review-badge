@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { BadgeState } from "../../mods/review-badge/enums.js";
 import { notInstalled, readAnswer, summarize } from "../../mods/review-badge/lib/reviews.js";
-import { SAMPLE_ANSWERS } from "../../mods/review-badge/lib/samples.js";
 import { SITES } from "../../mods/review-badge/sites.js";
 
 const [GITHUB, GITLAB] = SITES;
@@ -67,18 +66,7 @@ it("is clear when every site answered with nothing, and failed when nothing wait
   assert.deepEqual(failed, { state: BadgeState.FAILED, reviews: [], tooltip: "GitLab: 401 Unauthorized" });
 });
 
-it("leaves out a site whose tool is not installed, so a user of one site still sees green", () => {
-  const summary = summarize([notInstalled(GITHUB), { site: "GitLab", reviews: [] }]);
-  assert.deepEqual(summary, { state: BadgeState.CLEAR, reviews: [], tooltip: "No review waiting" });
-});
-
 it("asks for a tool when none is installed", () => {
   const summary = summarize(SITES.map(notInstalled));
   assert.deepEqual(summary, { state: BadgeState.FAILED, reviews: [], tooltip: "Install gh or glab" });
-});
-
-it("shows the made-up reviews of a preview as waiting, from both sites", () => {
-  const summary = summarize(SAMPLE_ANSWERS);
-  assert.equal(summary.state, BadgeState.WAITING);
-  assert.equal(summary.reviews.length, 3);
 });

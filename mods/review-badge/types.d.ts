@@ -12,21 +12,19 @@ type NativeElement = import("gpui-kit").NativeElement;
 type Color = import("gpui-kit").Color;
 
 /**
- * The badge draws with these colors of the theme. Herdr types the answer of `theme()` as a record with any string as
- * a key, so this type lists the names. A misspelled name then fails the type check instead of drawing nothing.
+ * Herdr types the answer of `theme()` as a record with any string as a key. This type lists the names, so a misspelled
+ * one fails the type check instead of drawing nothing.
  */
 type Theme = Record<"background" | "border" | "chrome" | "foreground" | "hover" | "muted", Color>;
 
 type BadgeState = import("./enums.js").BadgeState;
 
-/** Each Review is a pull or merge request that waits for the user's review. */
 interface Review {
   title: string;
-  /** The address of the request's web page starts with https, since a click passes only web addresses to the system. */
+  /** Starts with https, since a click passes only web addresses to the system. */
   url: string;
 }
 
-/** Herdr's `exec` returns what a program printed and the code it ended with. */
 interface CommandResult {
   code: number;
   stdout: string;
@@ -37,10 +35,7 @@ interface Site {
   name: string;
   command: string;
   args: string[];
-  /**
-   * Turns the parsed answer of the site's tool into reviews. It throws on an answer of another shape, and readAnswer
-   * then reports an answer it cannot read.
-   */
+  /** Throws on an answer of another shape, and readAnswer then reports an answer it cannot read. */
   read: (answer: any) => Review[];
 }
 
@@ -63,24 +58,19 @@ interface Summary {
   tooltip: string;
 }
 
-/** The layout gives these props to the badge's block. It may leave out each one or give it any type. */
 interface BlockProps {
   end_padding?: unknown;
   preview?: unknown;
   width?: unknown;
 }
 
-/** The block's props as the badge uses them, read once when it starts, each one given a default. */
 interface BadgeProps {
-  /** `preview: true` shows the made-up reviews. */
   preview: boolean;
-  /** The badge's fixed width in pixels, or null when it keeps its own width. */
+  /** In pixels, or null when the badge keeps its own width. */
   width: number | null;
-  /** The space after the badge in pixels. */
   endPadding: number;
 }
 
-/** The view runs these handlers when the badge is pressed or changes size. */
 interface BadgeHandlers {
   press(context: Context): void;
   resize(width: number): void;

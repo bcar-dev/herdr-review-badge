@@ -1,14 +1,12 @@
 import { BadgeState } from "../enums.js";
 import * as messages from "../messages.js";
 
-/** Matches the only addresses that a click passes to the system, which are web pages, never files or apps. */
+/** A click passes these addresses to the system, which would also open files and apps. */
 const WEB_ADDRESS = /^https:\/\//i;
 
-/** These fields tell the kinds of SiteAnswer apart. */
 const AnswerField = Object.freeze({ ERROR: "error", MISSING: "missing", REVIEWS: "reviews" });
 
 /**
- * Turns a tool's exit code and output into the site's reviews, or into its error.
  * @param {Site} site
  * @param {CommandResult} result
  * @return {SiteAnswer}
@@ -24,7 +22,6 @@ export function readAnswer(site, result) {
 }
 
 /**
- * Returns the first line that a failed tool printed on standard error, or its exit code when it printed nothing.
  * @param {Site} site
  * @param {CommandResult} result
  */
@@ -35,7 +32,7 @@ function failure(site, result) {
 }
 
 /**
- * Marks a site whose tool is not installed. The user does not use such a site, so the badge leaves it out.
+ * A missing tool means that the user does not use the site, so it is not an error.
  * @param {Site} site
  * @return {SiteAnswer}
  */
@@ -44,9 +41,7 @@ export function notInstalled(site) {
 }
 
 /**
- * Combines the sites' answers into the badge's state, the waiting reviews and the tooltip's text. A waiting review
- * makes the state waiting even when a site failed, so the badge still shows the reviews of one site while the other is
- * down.
+ * A waiting review makes the state waiting even when a site failed, so one site still shows while the other is down.
  * @param {readonly SiteAnswer[]} answers
  * @return {Summary}
  */
@@ -68,8 +63,7 @@ export function summarize(answers) {
 }
 
 /**
- * Tells whether a press on the badge opens the reviews, which it does while they wait. The tooltip then says so. In any
- * other state, a press asks the sites again. The summary is null until the sites first answer.
+ * The summary is null until the sites first answer.
  * @param {Summary | null} summary
  * @return {summary is Summary & { state: typeof BadgeState.WAITING }}
  */

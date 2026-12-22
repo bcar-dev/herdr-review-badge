@@ -1,16 +1,8 @@
-/**
- * Holds the state of the fake app behind this module. A test sets what the app answers, and reads back what the mod
- * asked of it.
- */
+/** A test sets what the fake app answers here, and reads back what the mod asked of it. */
 export const host = {};
 
-/** Sets the fake app back to its first state, then applies `changes`. */
 export function reset(changes = {}) {
   Object.assign(host, {
-    /**
-     * Holds the loops of the mod that wait for a command. Each test resets the fake app, so the list holds the current
-     * test's loops only.
-     */
     waiting: [],
     /** Herdr's own name for macOS, as `window().platform` gives it. */
     platform: "macos",
@@ -20,7 +12,7 @@ export function reset(changes = {}) {
     ran: [],
     commands: [],
     notes: [],
-    /** Answers a program that the mod runs. A throw stands for a program that is not installed. */
+    /** A throw stands for a program that is not installed. */
     exec: () => ({ code: 0, stdout: "", stderr: "" }),
   }, changes);
   return host;
@@ -58,10 +50,6 @@ export function notify(note) {
   return `note-${host.notes.length}`;
 }
 
-/**
- * Waits for the next command sent to the mod, as a key bound to "<mod>.<command>" sends it. A test sends one with
- * sendCommand.
- */
 export function nextCommand() {
   return new Promise((resolve) => { host.waiting.push(resolve); });
 }

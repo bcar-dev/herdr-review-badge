@@ -8,9 +8,7 @@ import { dot } from "./dot.js";
 import { tooltipCard } from "./tooltip.js";
 
 /**
- * Draws the badge, which holds the dot and, while reviews wait, their count. A `width` other than null gives the badge
- * that width, with its content centered. The block around the badge drags the window, so the badge stops the
- * propagation of its own left presses.
+ * The block around the badge drags the window, so the badge stops the propagation of its own left presses.
  * @param {Summary | null} summary
  * @param {Theme} colors
  * @param {number | null} width
@@ -38,8 +36,7 @@ function badge(summary, colors, width, handlers) {
 }
 
 /**
- * Draws the badge with its tooltip card. Herdr's own `tooltip()` opens after a fixed half second, so the card is the
- * content of a hover card, which opens after TOOLTIP_DELAY_MS. The summary is null until the sites first answer.
+ * Herdr's own `tooltip()` opens after a fixed half second, so the tooltip is a hover card with its own delay.
  * @param {Summary | null} summary
  * @param {Theme} colors
  * @param {number | null} width

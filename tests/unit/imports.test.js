@@ -8,17 +8,11 @@ const MOD = new URL("../../mods/review-badge", import.meta.url).pathname;
 const IMPORT = /^import[^"]*"([^"]+)";$/gm;
 const ENCODING = "utf8";
 const SOURCE_EXTENSION = ".js";
-/** Starts every import of one of the mod's own files. */
 const RELATIVE = ".";
-/** Starts the path of every file in lib/, which must stay free of Herdr. */
 const LIB = "lib/";
-/** The modules that Herdr gives a mod, which the tests replace with stand-ins. */
 const HOST_MODULES = Object.keys(STAND_INS);
 
-/**
- * Maps each file of the mod, by its path in the mod, to what it imports.
- * @return {Map<string, string[]>}
- */
+/** @return {Map<string, string[]>} */
 function imports() {
   const found = new Map();
   for (const entry of readdirSync(MOD, { recursive: true, withFileTypes: true })) {
@@ -56,7 +50,6 @@ it("has no file that imports itself back through others", () => {
 it("keeps lib/ free of Herdr, so node runs its rules", () => {
   const graph = imports();
   /**
-   * Returns the modules of Herdr that a file reaches through its imports.
    * @param {string} path
    * @param {Set<string>} seen
    * @return {string[]}

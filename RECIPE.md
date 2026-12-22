@@ -108,8 +108,8 @@ must be `review-badge`: the badge resizes the block by that id, and the 56 px on
   by state (`DOT_COLORS`), the halo (`Halo.ALPHA = "1a"`, `Halo.STEP = 1`, `Halo.GLARE_REACH = 3`,
   `Halo.GLOW_REACH = 5`) and the pulse (`PULSE`). `config.js` holds the timings, the limit and the openers
   (`Opener.LINUX = "xdg-open"`, `Opener.OTHER = "open"`). `enums.js` holds the states (`clear`, `failed`, `waiting`),
-  the platforms, the `press` command, Herdr's `layout.resize` and the element ids (`review-badge`, `review-badge-dot`,
-  `review-badge-tooltip`, `review-badge-tooltip-rule`). `types.d.ts` holds the shapes.
+  the `linux` platform, the `press` command, Herdr's `layout.resize` and the element ids (`review-badge`,
+  `review-badge-dot`, `review-badge-tooltip`, `review-badge-tooltip-rule`). `types.d.ts` holds the shapes.
 
 **The programs it runs,** with `exec` from `herdr`. Through them it reaches api.github.com and gitlab.com.
 

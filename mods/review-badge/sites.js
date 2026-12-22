@@ -1,9 +1,8 @@
 import { REVIEWS_PER_SITE } from "./config.js";
 
 /**
- * Finds the open pull requests, drafts left out, where someone asked the user for a review by name. A submitted review
- * takes a pull request off the list until the author asks again. A request made to one of the user's teams does not
- * count.
+ * `user-review-requested` leaves out the requests made to the user's teams, which `review-requested` also matches. A
+ * submitted review takes a pull request off the list until the author asks again.
  */
 const GITHUB_SEARCH = "is:open is:pr draft:false archived:false user-review-requested:@me";
 

@@ -19,13 +19,9 @@ const GITHUB_EMPTY = { items: [] };
 const GITLAB_EMPTY = { data: { currentUser: { reviewRequestedMergeRequests: { nodes: [] } } } };
 /** @type {readonly string[]} */
 const OPENERS = Object.freeze(Object.values(Opener));
-/** An element's .loop() call records this style. */
 const LOOP = "loop";
 
-/**
- * Answers each site's tool with what it prints. A tool given no answer is not installed.
- * @param {{ gh?: unknown, glab?: unknown }} printed
- */
+/** @param {{ gh?: unknown, glab?: unknown }} printed */
 function sitesAnswer(printed) {
   host.exec = (command) => {
     if (!(command in printed)) throw new Error(`${command}: command not found`);
@@ -56,10 +52,7 @@ function tooltip(root) {
   return texts(hoverCard(root).$.content).join(LINE_BREAK);
 }
 
-/**
- * Returns the thickness of the line under the card's first line, or null when the card has no such line.
- * @param {NativeElement} root
- */
+/** @param {NativeElement} root */
 function rule(root) {
   return find(hoverCard(root).$.content, ElementId.TOOLTIP_RULE)?.$.style.h ?? null;
 }
