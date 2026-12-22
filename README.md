@@ -72,8 +72,7 @@ The badge uses `open` to reach the browser on macOS and `xdg-open` on Linux. Onl
 The mod is plain JavaScript typed through JSDoc. `types.d.ts` declares the shapes, JSDoc comments name them, and the
 TypeScript compiler checks every file. The tests need Node 26 or later and no packages. They reach every line, branch
 and function of the mod. TypeScript, ESLint and ESLint's
-stylistic plugin are dev dependencies. pnpm installs them and waits ten days before taking a new release, except for
-the packages `pnpm-workspace.yaml` exempts.
+stylistic plugin are dev dependencies. pnpm installs them and waits ten days before taking a new release.
 
 ```sh
 pnpm install        # once: TypeScript and ESLint, for the two checks below
